@@ -1,0 +1,74 @@
+<footer class="main-footer">
+  <div class="container py-5">
+    <div class="row g-4">
+
+
+      <div class="col-lg-4 col-md-6">
+        <h5 class="footer-logo fw-bold mb-3">
+          ht<span class="text-warning">tech</span>
+        </h5>
+        <p class="text-muted small lh-lg">
+          Votre destination premium pour le matériel informatique et les nouvelles technologies. Qualité, performance et support 24/7.
+        </p>
+        <div class="footer-socials d-flex gap-3 mt-3">
+          <a href="https://www.facebook.com/httechsofthard" target="_blank" class="social-icon" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/ht.tech.soft.hard/" target="_blank" class="social-icon" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" target="_blank" class="social-icon" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+
+
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="text-white fw-semibold mb-3">Navigation</h6>
+        <ul class="list-unstyled footer-links small">
+          <li class="mb-2"><a routerLink="/home">Accueil</a></li>
+          <li class="mb-2"><a routerLink="/categories">Catégories</a></li>
+
+
+          @if (!isAdmin) {
+            <li class="mb-2"><a routerLink="/cart">Mon Panier</a></li>
+            <li class="mb-2"><a routerLink="/my-orders">Mes Commandes</a></li>
+          }
+        </ul>
+      </div>
+
+
+      <div class="col-lg-3 col-md-6 col-6">
+        <h6 class="text-white fw-semibold mb-3">Administration</h6>
+        <ul class="list-unstyled footer-links small">
+          <li class="mb-2"><a routerLink="/admin"><i class="fas fa-shield-alt text-warning me-1"></i> Dashboard Admin</a></li>
+          <li class="mb-2"><a routerLink="/admin/orders">Gestion des Commandes</a></li>
+          <li class="mb-2"><a routerLink="/admin/products">Gestion des Produits</a></li>
+          <li class="mb-2"><a routerLink="/admin/categories">Gestion des Catégories</a></li>
+        </ul>
+      </div>
+
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-white fw-semibold mb-3">Contact</h6>
+        <ul class="list-unstyled footer-contact small text-muted">
+          <li class="mb-2">
+            <i class="fas fa-map-marker-alt text-warning me-2"></i> Alger , Alger
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-envelope text-warning me-2"></i> httech&#64;gmail.com
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-phone-alt text-warning me-2"></i> 0777 77 77 77
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+
+  <div class="footer-bottom custom-footer-border py-3">
+    <div class="container d-flex justify-content-center align-items-center">
+      <p class="copyright-text mb-0 text-center">
+        &copy; 2026 <span class="text-white fw-semibold">httech</span>.
+        <span class="arwa-copyright">Tous droits réservés à DJEZZAR Arwa.</span>
+      </p>
+    </div>
+  </div>
+</footer>

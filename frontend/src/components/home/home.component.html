@@ -1,0 +1,292 @@
+<div class="container py-3 py-md-4 position-relative">
+  <div *ngIf="showAlertModal" class="toast-banner-wrapper mb-3 animate-slide-down">
+    <div [ngClass]="alertType === 'success' ? 'toast-success' : 'toast-error'"
+         class="toast-banner shadow-lg rounded-4 overflow-hidden position-relative">
+
+      <div class="p-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div [ngClass]="alertType === 'success' ? 'bg-success text-white' : 'bg-danger text-white'"
+               class="badge-icon rounded-circle d-flex align-items-center justify-content-center shadow-sm">
+            <i [ngClass]="alertType === 'success' ? 'fas fa-check fa-md' : 'fas fa-exclamation-triangle fa-md'"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-1 text-dark">{{ alertTitle }}</h6>
+            <p class="text-secondary mb-0 small" style="font-size: 12px;">{{ alertMessage }}</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn-close-custom shadow-sm border-0 rounded-circle" (click)="closeAlertModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="progress-bar-timer" [ngClass]="alertType === 'success' ? 'bg-success' : 'bg-danger'"></div>
+    </div>
+  </div>
+
+  <div class="p-4 p-md-5 mb-4 text-white rounded-4 shadow-lg position-relative overflow-hidden hero-banner d-flex align-items-center" style="background: linear-gradient(135deg, #111827 0%, #1f2937 100%); min-height: 200px;">
+    <div class="position-absolute end-0 bottom-0 translate-middle-y me-5 opacity-10 d-none d-md-block">
+      <i class="fas fa-laptop-code fa-10x"></i>
+    </div>
+
+    <!-- CAS 1 : MEMBRE CONNECTÉ -->
+    <div class="container py-2 position-relative w-100" style="z-index: 2;" *ngIf="isLoggedIn && !isAdmin">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <span class="badge bg-success text-white px-3 py-1.5 rounded-pill fw-bold shadow-sm" style="font-size: 11px;">
+          <i class="fas fa-crown me-1 text-warning"></i> Espace Membre
+        </span>
+        <span *ngIf="memberDiscount > 0 && discountEndDate" class="badge bg-dark bg-opacity-50 border border-secondary text-light px-2.5 py-1 rounded-pill" style="font-size: 10px;">
+          <i class="fas fa-clock text-warning me-1"></i> Jusqu'au {{ discountEndDate | date:'dd/MM à HH:mm' }}
+        </span>
+      </div>
+      <h1 class="h3 h1-md fw-bold mb-2">Bienvenue, <span class="text-warning">{{ username || 'Membre' }}</span> !</h1>
+      <p class="small text-light opacity-75 mb-0">Votre remise de <strong class="text-warning">-{{ memberDiscount }}%</strong> est appliquée en temps réel.</p>
+    </div>
+
+    <!-- CAS 2 : ADMIN -->
+    <div class="container py-2 position-relative w-100" style="z-index: 2;" *ngIf="isLoggedIn && isAdmin">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <span class="badge bg-danger text-white px-3 py-1.5 rounded-pill fw-bold shadow-sm" style="font-size: 11px;">
+          <i class="fas fa-shield-alt me-1"></i> Admin
+        </span>
+      </div>
+      <h1 class="h3 h1-md fw-bold mb-2">Bonjour, <span class="text-warning">{{ username }}</span></h1>
+      <p class="small text-light opacity-75 mb-0">Remise globale configurée : <strong class="text-warning">{{ memberDiscount }}%</strong>.</p>
+    </div>
+
+    <!-- CAS 3 : VISITEUR -->
+    <div class="container py-2 position-relative w-100" style="z-index: 2;" *ngIf="!isLoggedIn">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <span class="badge bg-warning text-dark px-3 py-1.5 rounded-pill fw-bold shadow-sm" style="font-size: 11px;">
+          <i class="fas fa-bolt me-1"></i> Avantage Membre
+        </span>
+        <span *ngIf="memberDiscount > 0 && discountEndDate" class="badge bg-dark bg-opacity-50 border border-secondary text-light px-2.5 py-1 rounded-pill" style="font-size: 10px;">
+          <i class="fas fa-clock text-warning me-1"></i> Fin : {{ discountEndDate | date:'dd/MM à HH:mm' }}
+        </span>
+      </div>
+      <h1 class="h3 h1-md fw-bold mb-2">Obtenez <span class="text-warning">{{ memberDiscount }}% de réduction</span></h1>
+      <p class="small text-light opacity-75 mb-3">Connectez-vous pour profiter de la remise sur vos achats High-Tech !</p>
+      <div class="d-flex gap-2">
+        <button class="btn btn-warning text-dark btn-sm rounded-pill px-3 fw-bold shadow-sm" (click)="navigateToLogin()">
+          <i class="fas fa-sign-in-alt me-1"></i> Connexion
+        </button>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold shadow-sm" (click)="navigateToRegister()">
+          <i class="fas fa-user-plus me-1"></i> Inscription
+        </button>
+      </div>
+    </div>
+  </div>
+
+ <div class="d-lg-none mb-3">
+    <div class="input-group input-group-md shadow-sm rounded-3 overflow-hidden bg-white mb-2">
+      <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="fas fa-search"></i></span>
+      <input type="text" class="form-control border-0 bg-transparent fs-6 shadow-none" placeholder="Rechercher..."
+             [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
+    </div>
+    <button class="btn btn-dark w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm" (click)="toggleMobileFilter()">
+      <i class="fas fa-sliders-h text-warning"></i> <span>Filtrer les produits</span>
+    </button>
+  </div>
+
+  <div class="d-lg-none horizontal-scroll-categories mb-3 pb-2" *ngIf="activeTab === 'HARDWARE'">
+    <div class="d-flex flex-nowrap gap-2">
+      <button class="btn btn-sm rounded-pill px-3 fw-semibold text-nowrap shadow-sm"
+              [ngClass]="selectedCategoryId === 0 ? 'btn-warning text-dark' : 'btn-light border text-secondary'"
+              (click)="selectCategoryMobile(0)">
+        Toutes
+      </button>
+      <button *ngFor="let cat of categories"
+              class="btn btn-sm rounded-pill px-3 fw-semibold text-nowrap shadow-sm"
+              [ngClass]="selectedCategoryId == cat.id ? 'btn-warning text-dark' : 'btn-light border text-secondary'"
+              (click)="selectCategoryMobile(cat.id!)">
+        {{ cat.name }}
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+
+   <div class="mobile-filter-backdrop d-lg-none" [class.show]="isMobileFilterOpen" (click)="toggleMobileFilter()"></div>
+
+    <aside class="col-lg-3 filter-sidebar-container" [class.mobile-drawer-open]="isMobileFilterOpen">
+      <div class="filter-sidebar-fixed">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+          <div class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
+            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+              <span class="icon-box bg-warning-subtle text-warning rounded-3 d-inline-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px;">
+                <i class="fas fa-sliders-h"></i>
+              </span>
+              Filtres
+            </h5>
+            <button class="btn btn-light rounded-circle d-lg-none shadow-sm" style="width: 32px; height: 32px;" (click)="toggleMobileFilter()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="card-body p-4">
+
+           <div class="mb-4 d-none d-lg-block">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Rechercher</label>
+              <div class="input-group input-group-lg shadow-none rounded-3 overflow-hidden border bg-light">
+                <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="fas fa-search"></i></span>
+                <input type="text" class="form-control border-0 bg-transparent fs-6 shadow-none" placeholder="Nom..."
+                       [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()">
+              </div>
+            </div>
+
+            <div class="mb-4 d-none d-lg-block" *ngIf="activeTab === 'HARDWARE'">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Catégorie Matériel</label>
+              <select class="form-select form-select-lg border-0 bg-light fs-6 rounded-3 shadow-none text-dark"
+                      [(ngModel)]="selectedCategoryId" (ngModelChange)="onCategoryChange()">
+                <option [value]="0">Toutes les catégories</option>
+                <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Trier par</label>
+              <select class="form-select form-select-lg border-0 bg-light fs-6 rounded-3 shadow-none text-dark"
+                      [(ngModel)]="sortBy" (ngModelChange)="onSortChange()">
+                <option value="name">Nom (A-Z)</option>
+                <option value="price-low">Prix : Croissant</option>
+                <option value="price-high">Prix : Décroissant</option>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-bold small text-uppercase tracking-wider text-muted mb-0">Prix Max</label>
+                <span class="badge bg-warning text-dark fw-bold px-2 py-1">{{ maxPrice | number }} DZ</span>
+              </div>
+              <input type="range" class="form-range accent-warning" [(ngModel)]="maxPrice"
+                     (ngModelChange)="onPriceChange()" min="0" max="10000000" step="5000">
+            </div>
+
+            <div class="mt-4 d-lg-none">
+              <button class="btn btn-warning w-100 fw-bold py-2 rounded-pill shadow-sm text-dark" (click)="toggleMobileFilter()">
+                Appliquer les filtres
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-lg-9">
+
+     <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-warning" style="width: 3rem; height: 3rem;" role="status"></div>
+      </div>
+
+      <div class="row row-cols-2 row-cols-md-2 row-cols-xl-3 g-2 g-md-4" *ngIf="!loading">
+        <div class="col" *ngFor="let product of paginatedProducts">
+          <div class="card h-100 border-0 shadow-sm product-card rounded-4 overflow-hidden bg-white transition-all hover-scale">
+
+            <div class="product-img-container p-3 p-md-4 text-center bg-light position-relative" style="height: 180px; display: flex; align-items: center; justify-content: center;">
+      <span class="position-absolute top-0 start-0 m-2 m-md-3 badge bg-white text-dark shadow-sm rounded-pill px-2 px-md-3 py-1 py-md-2" style="font-size: 10px;">
+                {{ product.categoryName }}
+              </span>
+
+             <span class="position-absolute top-0 end-0 m-2 m-md-3 badge rounded-pill px-2 py-1 small fw-bold shadow-sm d-flex align-items-center gap-1 stock-badge"
+                    [ngClass]="{
+                      'bg-success-subtle text-success border border-success-subtle': product.type === 'SOFTWARE' || (product.stock ?? 0) > 5,
+                      'bg-warning-subtle text-warning-emphasis border border-warning-subtle': product.type !== 'SOFTWARE' && (product.stock ?? 0) > 0 && (product.stock ?? 0) <= 5,
+                      'bg-danger-subtle text-danger border border-danger-subtle': product.type !== 'SOFTWARE' && (product.stock ?? 0) === 0
+                    }">
+                <i class="fas" [ngClass]="{
+                  'fa-infinity': product.type === 'SOFTWARE',
+                  'fa-check-circle': product.type !== 'SOFTWARE' && (product.stock ?? 0) > 5,
+                  'fa-exclamation-circle': product.type !== 'SOFTWARE' && (product.stock ?? 0) > 0 && (product.stock ?? 0) <= 5,
+                  'fa-times-circle': product.type !== 'SOFTWARE' && (product.stock ?? 0) === 0
+                }"></i>
+                <span class="d-none d-md-inline">
+                  <span *ngIf="product.type === 'SOFTWARE'">Stock infini</span>
+                  <span *ngIf="product.type !== 'SOFTWARE' && (product.stock ?? 0) > 0">{{ product.stock }} en stock</span>
+                  <span *ngIf="product.type !== 'SOFTWARE' && (product.stock ?? 0) === 0">Rupture</span>
+                </span>
+              </span>
+
+              <img [src]="product.imageUrl || 'assets/placeholder.png'" class="img-fluid transition-all" style="max-height: 130px; object-fit: contain; cursor:pointer;" (click)="goToProductDetail(product.id)">
+            </div>
+
+            <div class="card-body p-3 p-md-4 d-flex flex-column justify-content-between">
+              <div>
+                <h6 class="fw-bold text-dark mb-1 text-truncate" title="{{product.name}}" style="font-size: 14px;">{{ product.name }}</h6>
+                <p class="text-muted small mb-2 d-none d-md-block" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px;">
+                  {{ product.description }}
+                </p>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-2 pt-md-3 border-top">
+                <div>
+                  <span class="small text-muted d-none d-md-block" style="font-size: 11px;">Prix </span>
+
+                  <div *ngIf="canGetMemberDiscount()">
+                    <div class="d-flex align-items-center gap-1 mb-0">
+                      <span class="text-muted text-decoration-line-through" style="font-size: 11px;">{{ product.price | number:'1.0-0' }}</span>
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-1" style="font-size: 9px; font-weight: 700;">
+                        -{{ memberDiscount }}%
+                      </span>
+                    </div>
+                    <div class="d-flex align-items-baseline gap-1">
+                      <span class="h6 h5-md text-success mb-0 fw-bold">{{ getDiscountedPrice(product.price) | number:'1.0-0' }}</span>
+                      <span class="text-success fw-bold" style="font-size: 11px;">DZ</span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="!canGetMemberDiscount() && product.oldPrice && product.oldPrice > product.price">
+                    <div class="d-flex align-items-center gap-1 mb-0">
+                      <span class="text-muted text-decoration-line-through" style="font-size: 11px;">{{ product.oldPrice | number:'1.0-0' }}</span>
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-1" style="font-size: 9px; font-weight: 700;">
+                        Promo
+                      </span>
+                    </div>
+                    <div class="d-flex align-items-baseline gap-1">
+                      <span class="h6 h5-md text-danger mb-0 fw-bold">{{ product.price | number:'1.0-0' }}</span>
+                      <span class="text-danger fw-bold" style="font-size: 11px;">DZ</span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="!canGetMemberDiscount() && (!product.oldPrice || product.oldPrice <= product.price)">
+                    <span class="h6 h5-md text-dark mb-0 fw-bold">{{ product.price | number:'1.0-0' }} <small style="font-size: 10px;">DZ</small></span>
+                    <span *ngIf="!isLoggedIn && memberDiscount > 0" class="d-block text-warning fw-semibold mt-0" style="font-size: 9px;">
+                      <i class="fas fa-crown me-1"></i> -{{ memberDiscount }}% membre
+                    </span>
+                  </div>
+                </div>
+
+                <button class="btn rounded-circle shadow-sm d-flex align-items-center justify-content-center cart-btn-mobile"
+                        [ngClass]="product.type === 'SOFTWARE' || (product.stock ?? 0) > 0 ? 'btn-warning text-dark' : 'btn-light text-muted'"
+                        [disabled]="product.type !== 'SOFTWARE' && (product.stock ?? 0) === 0"
+                        style="width: 38px; height: 38px;"
+                        (click)="addToCart(product)"
+                        [title]="product.type === 'SOFTWARE' || (product.stock ?? 0) > 0 ? 'Ajouter au panier' : 'Produit épuisé'">
+                  <i class="fas" [ngClass]="product.type === 'SOFTWARE' || (product.stock ?? 0) > 0 ? 'fa-cart-plus' : 'fa-ban'" style="font-size: 13px;"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+     <div *ngIf="!loading && filteredProducts.length === 0" class="text-center py-5 card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <div class="text-warning mb-3">
+          <i class="fas fa-box-open fa-3x"></i>
+        </div>
+        <h5 class="fw-bold text-dark">Aucun produit trouvé</h5>
+        <p class="text-muted small mb-0">Essayez de modifier vos filtres ou votre recherche.</p>
+      </div>
+
+      <div class="mt-4" *ngIf="!loading && filteredProducts.length > 0">
+        <app-pagination
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredProducts.length"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      </div>
+
+    </section>
+  </div>
+</div>

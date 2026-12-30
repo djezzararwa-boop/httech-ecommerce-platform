@@ -1,0 +1,49 @@
+.register-wrapper {
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.register-box {
+  border: none;
+  transition: transform 0.3s ease;
+}
+
+.input-group:focus-within {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 0.2rem rgba(250, 204, 21, 0.15) !important;
+}
+
+.btn-warning {
+  background-color: #facc15;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+}
+
+.btn-warning:hover {
+  background-color: #eab308;
+  transform: translateY(-1px);
+}
+
+.strength-text {
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+.weak { color: #dc3545; }
+.medium { color: #ffc107; }
+.strong { color: #198754; }
+
+.register-box {
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+.register-box::-webkit-scrollbar {
+  width: 4px;
+}
+.register-box::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}

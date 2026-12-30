@@ -1,0 +1,66 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0 rounded-4 p-4">
+        <h3 class="fw-bold mb-3 text-center">Mon Profil</h3>
+        <p class="text-muted small text-center mb-4">Vous pouvez modifier ici votre téléphone, votre wilaya et votre adresse.</p>
+
+        <div *ngIf="successMessage" class="alert alert-success small">{{ successMessage }}</div>
+        <div *ngIf="errorMessage" class="alert alert-danger small">{{ errorMessage }}</div>
+
+
+       <form (ngSubmit)="onSubmit()">
+
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Email (Non modifiable)</label>
+            <input type="email" class="form-control bg-light" [value]="email" disabled>
+          </div>
+
+
+         <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Prénom</label>
+              <input type="text" class="form-control bg-light" [value]="firstName" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Nom</label>
+              <input type="text" class="form-control bg-light" [value]="lastName" disabled>
+            </div>
+          </div>
+
+
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Numéro de téléphone</label>
+            <input type="text" class="form-control" [(ngModel)]="phone" name="phone" placeholder="06XXXXXXXX">
+          </div>
+
+
+
+         <div class="mb-3">
+            <label class="form-label small fw-bold">Wilaya (الولاية)</label>
+            <ng-select
+              [items]="wilayas"
+              bindLabel="name"
+              bindValue="name"
+              [(ngModel)]="city"
+              name="city"
+              [clearable]="true"
+              placeholder="Sélectionnez votre wilaya">
+            </ng-select>
+          </div>
+
+         <div class="mb-4">
+            <label class="form-label small fw-bold">Adresse</label>
+            <textarea class="form-control" [(ngModel)]="address" name="address" rows="2" placeholder="Votre adresse complète"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100 rounded-pill py-2 fw-bold shadow-sm" [disabled]="loading">
+            <span *ngIf="!loading">Enregistrer les modifications</span>
+            <div *ngIf="loading" class="spinner-border spinner-border-sm text-dark"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

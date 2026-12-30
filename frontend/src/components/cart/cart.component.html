@@ -1,0 +1,148 @@
+<div class="container py-4 bg-light min-vh-100 position-relative">
+
+  <div *ngIf="alertMessage"
+       class="alert shadow-sm rounded-4 border-0 d-flex align-items-center mb-4 animate-fade-in"
+       [ngClass]="{
+         'alert-success bg-white text-dark border-start border-success border-4': alertType === 'success',
+         'alert-danger bg-white text-dark border-start border-danger border-4': alertType === 'danger',
+         'alert-warning bg-white text-dark border-start border-warning border-4': alertType === 'warning'
+       }"
+       role="alert">
+    <div class="me-3 fs-4">
+      <i class="fas" [ngClass]="{
+        'fa-check-circle text-success': alertType === 'success',
+        'fa-exclamation-circle text-danger': alertType === 'danger',
+        'fa-exclamation-triangle text-warning': alertType === 'warning'
+      }"></i>
+    </div>
+    <div class="flex-grow-1 fw-semibold small">
+      {{ alertMessage }}
+    </div>
+    <button type="button" class="btn-close ms-3 shadow-none" (click)="alertMessage = null" aria-label="Close"></button>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <button class="btn btn-outline-dark rounded-pill px-4 fw-bold shadow-sm" (click)="continueShopping()">
+      <i class="fas fa-arrow-left me-2"></i> Continuer mes achats
+    </button>
+    <h1 class="h3 fw-bold text-dark mb-0">🛒 Mon Panier</h1>
+  </div>
+
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-warning" role="status"></div>
+    <p class="text-muted mt-2">Chargement de votre panier...</p>
+  </div>
+
+  <div class="text-center py-5 bg-white rounded-4 shadow-sm" *ngIf="!loading && cartItems.length === 0">
+    <i class="fas fa-shopping-basket fa-4x text-light mb-3"></i>
+    <h3 class="text-dark fw-bold">Votre panier est vide</h3>
+    <p class="text-muted">Découvrez nos produits High-Tech à des prix imbattables !</p>
+    <button class="btn btn-warning btn-lg rounded-pill px-5 fw-bold shadow-sm mt-3" (click)="continueShopping()">
+      Parcourir la boutique
+    </button>
+  </div>
+
+  <div class="row g-4" *ngIf="!loading && cartItems.length > 0">
+
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3" *ngFor="let item of cartItems">
+        <div class="card-body p-4">
+          <div class="row align-items-center g-3">
+
+            <div class="col-3 col-md-2">
+              <img [src]="item.imageUrl || 'assets/placeholder.png'" [alt]="item.name" class="img-fluid rounded-3 border p-1 bg-white" />
+            </div>
+
+            <div class="col-9 col-md-4">
+              <small class="text-warning fw-bold text-uppercase" style="font-size: 10px;">
+                {{ item.type === 'SOFTWARE' ? 'Licence Numérique' : 'Matériel' }}
+              </small>
+              <h5 class="fw-bold text-dark text-truncate mb-1">{{ item.name }}</h5>
+              <p class="text-muted fw-semibold mb-0 small">{{ item.price | number:'1.0-0' }} DZ</p>
+            </div>
+
+            <div class="col-6 col-md-3" *ngIf="item.type !== 'SOFTWARE'">
+              <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border">
+                <span class="input-group-text bg-white border-0 text-muted small fw-semibold">Qté :</span>
+                <input
+                  type="number"
+                  min="1"
+                  [(ngModel)]="item.quantity"
+                  (change)="updateQuantity(item, item.quantity.toString())"
+                  class="form-control border-0 bg-white text-center fw-bold text-dark"
+                />
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3" *ngIf="item.type === 'SOFTWARE'">
+              <span class="text-muted small fw-bold">Licence numérique (x1)</span>
+            </div>
+
+            <div class="col-4 col-md-2 text-end">
+              <span class="fw-bold text-dark fs-5">{{ item.totalPrice | number:'1.0-0' }} DZ</span>
+            </div>
+
+            <div class="col-2 col-md-1 text-end">
+              <button class="btn btn-link text-danger p-0" (click)="removeItem(item)" title="Supprimer l'article">
+                <i class="fas fa-trash-alt fs-5"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+        <div class="card-header bg-dark text-white py-4 border-bottom-0 text-center">
+          <h4 class="mb-0 fw-bold h5 text-uppercase tracking-wide">Résumé de la commande</h4>
+        </div>
+
+        <div class="card-body p-4">
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fw-semibold small">Sous-total</span>
+            <span class="fw-bold text-dark">{{ subtotal | number:'1.0-0' }} DZ</span>
+          </div>
+
+          <div *ngIf="canGetMemberDiscount()" class="d-flex justify-content-between align-items-center mb-2 text-danger">
+            <span class="fw-semibold small">
+              <i class="fas fa-crown me-1 text-warning"></i> Avantage Membre (-{{ memberDiscountPercentage }}%)
+            </span>
+            <span class="fw-bold">- {{ (subtotal * memberDiscountPercentage / 100) | number:'1.0-0' }} DZ</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted fw-semibold small">Livraison</span>
+            <span class="badge bg-success shadow-sm fw-bold px-2 py-1 rounded-pill"><i class="fas fa-truck me-1"></i> À LA LIVRAISON</span>
+          </div>
+
+          <hr class="text-muted opacity-25 my-3">
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="text-dark fw-bold h5 mb-0">Total Net</span>
+            <span class="text-dark fw-extrabold h4 mb-0 text-warning">{{ cartTotal | number:'1.0-0' }} DZ</span>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-warning btn-lg rounded-pill fw-bold shadow-sm py-2" (click)="checkout()">
+              Passer la commande
+            </button>
+
+            <button class="btn btn-outline-dark rounded-pill fw-bold btn-sm py-2" (click)="continueShopping()">
+              Continuer mes achats
+            </button>
+          </div>
+
+          <div class="text-center mt-4">
+            <button class="btn btn-link btn-sm text-muted fw-semibold text-decoration-none" (click)="clearCart()">
+              <i class="fas fa-trash me-1"></i> Vider le panier
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

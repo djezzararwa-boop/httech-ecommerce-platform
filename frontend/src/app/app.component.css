@@ -1,0 +1,22 @@
+
+.app-container {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.main-content {
+  flex: 1 0 auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+app-footer {
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  display: block !important;
+}

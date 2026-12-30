@@ -1,0 +1,299 @@
+<div class="admin-wrapper bg-light min-vh-100">
+  <div class="container py-5">
+
+    <div *ngIf="showAlert" class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+      <div class="toast show shadow-lg border-0 rounded-4 px-3 py-2 text-white animate-bounce-in"
+           [ngClass]="alertType === 'success' ? 'bg-success' : 'bg-danger'" role="alert">
+        <div class="toast-body d-flex align-items-center gap-3 fw-semibold">
+          <i class="fas fa-2x" [ngClass]="alertIcon"></i>
+          <div>
+            <div class="small text-uppercase fw-bold opacity-75">{{ alertType === 'success' ? 'Succès' : 'Notification' }}</div>
+            <div>{{ alertMessage }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row align-items-center mb-5 pb-3 border-bottom">
+      <div class="col-md-8" *ngIf="!showForm">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7">
+          <i class="fas fa-shield-alt me-1"></i> Administration Sécurisée
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1">Gestion des Produits</h1>
+        <p class="text-muted mb-0">Inventaire complet, catalogue et stock de httech.</p>
+      </div>
+      <div class="col-md-8" *ngIf="showForm">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7">
+          <i class="fas fa-edit me-1"></i> Édition du Catalogue
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1">{{ editingProduct ? 'Modifier le produit' : 'Nouveau Produit' }}</h1>
+        <p class="text-muted mb-0">Renseignez les informations techniques, les prix et les visuels.</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <button class="btn btn-dark rounded-pill px-4 py-2 shadow-sm fw-semibold transition-all hover-scale me-2" (click)="router.navigate(['/home'])">
+          <i class="fas fa-store me-2 text-warning"></i> Boutique
+        </button>
+        <button class="btn btn-warning rounded-pill px-4 py-2 shadow-sm fw-bold text-dark transition-all hover-scale" (click)="openForm()" *ngIf="!showForm">
+          <i class="fas fa-plus-circle me-2"></i> Nouveau Produit
+        </button>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-5 mb-5 overflow-hidden bg-white" *ngIf="showForm">
+      <div class="card-header text-white p-4 d-flex justify-content-between align-items-center" style="background-color: #0f172a;">
+        <h4 class="mb-0 fw-bold">
+          {{ editingProduct ? '✏️ Modifier le produit' : '🚀 Ajouter un produit' }}
+        </h4>
+        <button class="btn-close btn-close-white fs-5" (click)="closeForm()"></button>
+      </div>
+
+      <div class="card-body p-4 p-lg-5 bg-white">
+        <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="row g-4">
+
+          <div class="col-lg-8">
+            <div class="row g-4">
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">Nom du produit *</label>
+                <input type="text" formControlName="name"
+                       [class.is-invalid]="productForm.get('name')?.touched && productForm.get('name')?.invalid"
+                       class="form-control form-control-lg rounded-4 shadow-sm border-light" placeholder="ex: MacBook M3 Pro">
+                <div class="invalid-feedback ps-2">
+                  <i class="fas fa-info-circle me-1"></i> Le nom doit contenir au moins 2 caractères.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">SKU (Référence Unique Auto) *</label>
+                <input type="text" formControlName="sku" readonly
+                       class="form-control form-control-lg rounded-4 shadow-sm border-light bg-light text-muted fw-semibold"
+                       placeholder="Génération automatique...">
+                <div class="text-muted small mt-1 ps-2"><i class="fas fa-lock me-1"></i> Généré automatiquement et unique.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">Type de produit *</label>
+                <select formControlName="type" class="form-select form-control-lg rounded-4 shadow-sm border-light">
+                  <option value="HARDWARE">🔌 Matériel Physique (Hardware)</option>
+                  <option value="SOFTWARE">💻 Logiciel Numérique (Software)</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">
+                  Catégorie <span *ngIf="productForm.get('type')?.value === 'HARDWARE'">*</span>
+                </label>
+                <select formControlName="categoryId"
+                        [class.is-invalid]="productForm.get('type')?.value === 'HARDWARE' && productForm.get('categoryId')?.touched && productForm.get('categoryId')?.invalid"
+                        class="form-select form-control-lg rounded-4 shadow-sm border-light">
+                  <option [ngValue]="null">Choisir une catégorie...</option>
+                  <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+                </select>
+                <div class="invalid-feedback ps-2">Sélectionnez une catégorie obligatoire pour le matériel.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">Prix (DZD) *</label>
+                <div class="input-group">
+                  <input type="number" formControlName="price"
+                         [class.is-invalid]="productForm.get('price')?.touched && productForm.get('price')?.invalid"
+                         class="form-control form-control-lg rounded-4 shadow-sm border-light" placeholder="0.00">
+                  <span class="input-group-text bg-light border-0 rounded-end-4 fw-bold">DZD</span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy mb-2">Ancien Prix <span class="text-muted fw-normal fs-7">(Optionnel)</span></label>
+                <div class="input-group">
+                  <input type="number" formControlName="oldPrice" class="form-control form-control-lg rounded-4 shadow-sm border-light" placeholder="0.00">
+                  <span class="input-group-text bg-light border-0 rounded-end-4 fw-bold">DZD</span>
+                </div>
+              </div>
+
+              <div class="col-md-6" *ngIf="productForm.get('type')?.value === 'HARDWARE'">
+                <label class="form-label fw-bold text-navy mb-2">Marque <span class="text-muted fw-normal fs-7">(Optionnel)</span></label>
+                <input type="text" formControlName="brand" class="form-control form-control-lg rounded-4 shadow-sm border-light" placeholder="Apple">
+              </div>
+
+              <div class="col-md-6" *ngIf="productForm.get('type')?.value === 'HARDWARE'">
+                <label class="form-label fw-bold text-navy mb-2">Stock initial *</label>
+                <input type="number" formControlName="stock"
+                       [class.is-invalid]="productForm.get('stock')?.touched && productForm.get('stock')?.invalid"
+                       class="form-control form-control-lg rounded-4 shadow-sm border-light">
+                <div class="invalid-feedback ps-2">Le stock initial est obligatoire pour le matériel physique.</div>
+              </div>
+
+              <ng-container *ngIf="productForm.get('type')?.value === 'SOFTWARE'">
+
+                <div class="col-md-6">
+                  <label class="form-label fw-bold text-navy mb-2">Lien de la Démo Vidéo</label>
+                  <input type="text" formControlName="videoDemoUrl" class="form-control form-control-lg rounded-4 shadow-sm border-light" placeholder="ex: https://youtube.com/watch?v=...">
+                </div>
+
+                <div class="col-md-6" *ngIf="productForm.get('hasTrialVersion')?.value">
+                  <div class="alert alert-info border-0 rounded-4 shadow-sm p-3 mb-0 h-100 d-flex align-items-center">
+                    <div>
+                      <i class="fas fa-envelope-open-text me-2 text-primary"></i>
+                      <strong>Distribution sécurisée :</strong> Le lien  de la démo sera envoyé <u>par email</u> à l'utilisateur.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-check form-switch p-3 px-4 border rounded-4 bg-white shadow-sm d-flex align-items-center justify-content-between transition-all hover-shadow">
+                    <div class="d-flex align-items-center">
+                      <div class="bg-warning-subtle text-warning p-2 rounded-3 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fas fa-gift fs-5"></i>
+                      </div>
+                      <div>
+                        <label class="form-check-label fw-bold text-dark m-0 cursor-pointer" for="hasTrialVersion">
+                          Version démonstratif gratuite
+                        </label>
+                        <div class="text-muted small">Permettre aux utilisateurs de tester ce logiciel avant l'achat via envoi par email</div>
+                      </div>
+                    </div>
+                    <input class="form-check-input fs-4 cursor-pointer m-0 shadow-none" type="checkbox" role="switch" id="hasTrialVersion" formControlName="hasTrialVersion">
+                  </div>
+                </div>
+
+              </ng-container>
+
+              <div class="col-12">
+                <label class="form-label fw-bold text-navy mb-2">Description technique <span class="text-muted fw-normal fs-7">(Optionnel)</span></label>
+                <textarea formControlName="description" class="form-control rounded-4 shadow-sm border-light" rows="4" placeholder="Détails du produit..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 border-start ps-lg-5">
+            <label class="form-label fw-bold text-navy mb-2">Visuel du produit</label>
+            <div class="upload-zone-premium rounded-5 d-flex flex-column align-items-center justify-content-center p-4 border bg-light">
+              <div *ngIf="imagePreview" class="position-relative w-100 text-center mb-3">
+                <img [src]="imagePreview" class="img-fluid rounded-4 shadow" style="max-height: 250px; width: 100%; object-fit: contain;">
+                <button type="button" class="btn btn-danger rounded-circle position-absolute top-0 end-0 m-2 shadow" (click)="imagePreview = null; imageFile = null">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div *ngIf="!imagePreview" class="py-5 text-center">
+                <i class="fas fa-cloud-upload-alt fs-1 text-muted mb-3 opacity-50"></i>
+                <p class="fw-bold text-muted mb-0">Importer une image</p>
+                <small class="text-muted">PNG, JPG (Max 2MB)</small>
+              </div>
+              <input type="file" (change)="onImageSelected($event)" accept="image/*" class="form-control mt-3 shadow-sm border-0">
+            </div>
+          </div>
+
+          <div class="col-12 border-top pt-4 d-flex justify-content-end gap-3">
+            <button type="button" class="btn btn-light rounded-pill px-5 fw-bold" (click)="closeForm()">Annuler</button>
+            <button type="submit" class="btn rounded-pill px-5 fw-bold shadow text-white" [disabled]="productForm.invalid" style="background-color: #0f172a;">
+              <span *ngIf="formLoading" class="spinner-border spinner-border-sm me-2"></span>
+              {{ editingProduct ? 'Mettre à jour' : 'Confirmer la création' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 p-4 bg-white" *ngIf="!showForm">
+      <div class="row align-items-center g-3">
+        <div class="col-md-auto">
+          <label class="fw-bold text-secondary text-uppercase fs-7 mb-0"><i class="fas fa-search me-2 text-warning"></i> Recherche :</label>
+        </div>
+        <div class="col-md-5">
+          <input type="text" class="form-control shadow-none border-light bg-light rounded-pill px-4 py-2"
+                 placeholder="Rechercher par nom, SKU ou marque..."
+                 [(ngModel)]="searchTerm"
+                 (ngModelChange)="currentPage = 1">
+        </div>
+        <div class="col-md text-md-end text-muted small">
+          Total filtré : <span class="fw-bold text-dark">{{ filteredProducts.length }}</span> produit(s)
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-warning" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+      <p class="text-muted mt-3 fw-semibold">Chargement sécurisé des produits...</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" *ngIf="!showForm && !loading">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light text-uppercase fs-7 text-secondary">
+          <tr>
+            <th class="py-3 ps-4" style="width: 80px;">Aperçu</th>
+            <th class="py-3">Produit & SKU</th>
+            <th class="py-3">Type</th>
+            <th class="py-3">Catégorie</th>
+            <th class="py-3">Prix</th>
+            <th class="py-3">Stock / Disponibilité</th>
+            <th class="text-end pe-4 py-3">Actions Administratives</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let product of paginatedProducts; let i = index">
+            <td class="ps-4 py-3">
+              <img [src]="product.imageUrl || 'assets/placeholder.png'" class="rounded-3 shadow-sm border object-fit-cover" width="50" height="50">
+            </td>
+            <td>
+              <div class="fw-bold text-dark fs-6">{{ product.name }}</div>
+              <div class="text-muted small">SKU: <span class="font-monospace text-primary fw-bold">{{ product.sku }}</span></div>
+            </td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2 fw-bold"
+                    [ngClass]="product.type === 'SOFTWARE' ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'">
+                {{ product.type === 'SOFTWARE' ? '💻 Software' : '🔌 Hardware' }}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark rounded-pill px-3 py-2 fw-semibold border">
+                {{ product.categoryId ? getCategoryName(product.categoryId) : 'Sans catégorie' }}
+              </span>
+            </td>
+            <td class="fw-extrabold text-dark fs-6">{{ product.price | number:'1.0-0' }} <small class="text-muted">DZ</small></td>
+            <td>
+              <span *ngIf="product.type === 'HARDWARE'" class="badge rounded-pill px-3 py-2"
+                    [ngClass]="(product.stock ?? 0) > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
+                {{ product.stock }} unités
+              </span>
+              <span *ngIf="product.type === 'SOFTWARE'" class="badge bg-info-subtle text-info rounded-pill px-3 py-2 fw-semibold">
+                ♾️ Numérique illimité
+              </span>
+            </td>
+            <td class="text-end pe-4">
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-light btn-sm rounded-circle shadow-sm text-primary border" (click)="openForm(product)" title="Modifier">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="btn btn-light btn-sm rounded-circle shadow-sm text-danger border" (click)="deleteProduct(product)" title="Supprimer">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredProducts.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">Aucun produit trouvé.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center bg-white p-4 border-top" *ngIf="filteredProducts.length > pageSize">
+        <div class="text-muted small">
+          Affichage de <span class="fw-bold text-dark">{{ (currentPage - 1) * pageSize + 1 }}</span> à
+          <span class="fw-bold text-dark">{{ currentPage * pageSize > filteredProducts.length ? filteredProducts.length : currentPage * pageSize }}</span>
+          sur <span class="fw-bold text-dark">{{ filteredProducts.length }}</span> éléments
+        </div>
+
+        <app-pagination
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredProducts.length"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      </div>
+
+    </div>
+
+  </div>
+</div>

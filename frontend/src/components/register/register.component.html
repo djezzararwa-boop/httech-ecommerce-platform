@@ -1,0 +1,163 @@
+<div class="register-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light py-5">
+  <div class="register-box shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 500px; width: 95%;">
+
+    <div class="register-header p-4 text-center text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+      <h2 class="fw-bold mb-1">Créer un compte</h2>
+      <p class="text-light opacity-75 small mb-0">Rejoignez la communauté ht<span class="text-warning">tech</span></p>
+    </div>
+
+    <div class="p-4 p-md-5">
+      <div class="alert alert-danger small border-0 mb-3 shadow-sm" *ngIf="error">
+        <i class="fas fa-exclamation-circle me-2"></i> {{ error }}
+      </div>
+      <div class="alert alert-success small border-0 mb-3 shadow-sm" *ngIf="success">
+        <i class="fas fa-check-circle me-2"></i> {{ success }}
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold small text-muted">Prénom</label>
+            <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+                 [class.border-danger]="submitted && f['firstName'].errors">
+              <span class="input-group-text bg-white border-0"><i class="fas fa-user text-muted"></i></span>
+              <input type="text" class="form-control border-0 shadow-none" formControlName="firstName" placeholder="Votre prénom">
+            </div>
+            <div *ngIf="submitted && f['firstName'].errors" class="text-danger small mt-1 ps-2">
+              <div *ngIf="f['firstName'].errors['required']">Le prénom est requis.</div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold small text-muted">Nom</label>
+            <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+                 [class.border-danger]="submitted && f['lastName'].errors">
+              <span class="input-group-text bg-white border-0"><i class="fas fa-user-tag text-muted"></i></span>
+              <input type="text" class="form-control border-0 shadow-none" formControlName="lastName" placeholder="Votre nom">
+            </div>
+            <div *ngIf="submitted && f['lastName'].errors" class="text-danger small mt-1 ps-2">
+              <div *ngIf="f['lastName'].errors['required']">Le nom est requis.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Email</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+               [class.border-danger]="submitted && f['email'].errors">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-envelope text-muted"></i></span>
+            <input type="email" class="form-control border-0 shadow-none" formControlName="email" placeholder="email@exemple.com">
+          </div>
+          <div *ngIf="submitted && f['email'].errors" class="text-danger small mt-1 ps-2">
+            <div *ngIf="f['email'].errors['required']">Email is required</div>
+            <div *ngIf="f['email'].errors['email']">Email should be valid</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Mot de passe</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+               [class.border-danger]="submitted && f['password'].errors">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-lock text-muted"></i></span>
+            <input [type]="showPassword ? 'text' : 'password'" class="form-control border-0 shadow-none" formControlName="password" placeholder="Mot de passe sécurisé">
+            <button type="button" class="btn btn-white border-0 text-muted" (click)="togglePasswordVisibility()">
+              <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <div *ngIf="submitted && f['password'].errors" class="text-danger small mt-1 ps-2">
+            <div *ngIf="f['password'].errors['required']">Password is required</div>
+            <div *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</div>
+            <div *ngIf="f['password'].errors['pattern']">Doit contenir au moins une minuscule, une majuscule et un chiffre.</div>
+          </div>
+
+          <div class="mt-2 px-2" *ngIf="registerForm.get('password')?.value">
+            <div class="progress" style="height: 4px;">
+              <div class="progress-bar" [ngClass]="{
+                'bg-danger': getPasswordStrength() === 'weak',
+                'bg-warning': getPasswordStrength() === 'medium',
+                'bg-success': getPasswordStrength() === 'strong'
+              }" [style.width]="getPasswordStrength() === 'weak' ? '33%' : getPasswordStrength() === 'medium' ? '66%' : '100%'"></div>
+            </div>
+            <small class="strength-text tiny text-muted" [ngClass]="getPasswordStrength()">
+              Force du mot de passe : <span class="fw-bold">{{ getPasswordStrength() }}</span>
+            </small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Confirmer le mot de passe</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+               [class.border-danger]="submitted && (f['confirmPassword'].errors || registerForm.errors?.['passwordMismatch'])">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-check-double text-muted"></i></span>
+            <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control border-0 shadow-none" formControlName="confirmPassword" placeholder="Répéter le mot de passe">
+            <button type="button" class="btn btn-white border-0 text-muted" (click)="toggleConfirmPasswordVisibility()">
+              <i class="fas" [ngClass]="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <div *ngIf="submitted && (f['confirmPassword'].errors || registerForm.errors?.['passwordMismatch'])" class="text-danger small mt-1 ps-2">
+            <div *ngIf="f['confirmPassword'].errors?.['required']">Veuillez confirmer le mot de passe.</div>
+            <div *ngIf="registerForm.errors?.['passwordMismatch']">Les mots de passe ne correspondent pas.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Téléphone (Optionnel)</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+               [class.border-danger]="submitted && f['phone'].errors">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-phone text-muted"></i></span>
+            <input type="tel" class="form-control border-0 shadow-none" formControlName="phone" placeholder="05XXXXXXXX / 06XXXXXXXX / 07XXXXXXXX">
+          </div>
+          <div *ngIf="submitted && f['phone'].errors" class="text-danger small mt-1 ps-2">
+            <div *ngIf="f['phone'].errors['pattern']">Le numéro de téléphone doit contenir 10 chiffres et commencer par 05, 06 ou 07.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Wilaya</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border"
+               [class.border-danger]="submitted && f['city'].errors">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-map text-muted"></i></span>
+            <select class="form-select border-0 shadow-none" formControlName="city">
+              <option value="" disabled selected>Sélectionnez votre wilaya</option>
+              <option *ngFor="let w of wilayas" [value]="w.name">
+                {{ w.id }} - {{ w.name }} ({{ w.nameAr }})
+              </option>
+            </select>
+          </div>
+          <div *ngIf="submitted && f['city'].errors" class="text-danger small mt-1 ps-2">
+            <div *ngIf="f['city'].errors['required']">La wilaya est requise.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Adresse (Optionnel)</label>
+          <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-map-marker-alt text-muted"></i></span>
+            <input type="text" class="form-control border-0 shadow-none" formControlName="address" placeholder="Votre adresse complète">
+          </div>
+        </div>
+
+        <div class="form-check mb-4 small ms-1">
+          <input class="form-check-input" type="checkbox" formControlName="terms" id="terms" [class.is-invalid]="submitted && f['terms'].errors">
+          <label class="form-check-label text-muted" for="terms">
+            J'accepte les <a href="#" class="text-warning fw-bold text-decoration-none">Conditions d'utilisation</a>
+          </label>
+          <div *ngIf="submitted && f['terms'].errors" class="text-danger small mt-1">
+            Vous devez accepter les conditions d'utilisation.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-warning w-100 rounded-pill fw-bold shadow-sm py-2 text-dark" [disabled]="loading">
+          <span *ngIf="!loading"><i class="fas fa-user-plus me-2"></i>Créer mon compte</span>
+          <div *ngIf="loading" class="spinner-border spinner-border-sm text-dark"></div>
+        </button>
+
+      </form>
+
+      <div class="text-center mt-4 pt-3 border-top">
+        <p class="small text-muted">Déjà inscrit ? <a routerLink="/login" class="text-dark fw-bold text-decoration-none">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>

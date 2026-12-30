@@ -1,0 +1,90 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light">
+  <div class="login-box shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 450px; width: 90%;">
+
+    <div class="login-header p-5 text-center text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+      <h2 class="fw-bold mb-2">Bon retour !</h2>
+      <p class="text-light opacity-75 small">Connectez-vous pour accéder à votre espace ht<span class="text-warning">tech</span></p>
+    </div>
+
+    <div class="p-5">
+      <div class="alert alert-danger d-flex align-items-center border-0 rounded-3 mb-4" *ngIf="error" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span class="small">{{ error }}</span>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+        <div class="mb-4">
+          <label for="email" class="form-label fw-bold small text-muted">Adresse Email</label>
+          <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-envelope text-muted"></i></span>
+            <input
+              type="email"
+              id="email"
+              class="form-control border-0 py-2"
+              formControlName="email"
+              placeholder="votre@email.com"
+              [class.is-invalid]="submitted && f['email'].errors"
+            />
+          </div>
+          <div class="text-danger small mt-1 ms-3" *ngIf="submitted && f['email'].errors">
+            <span *ngIf="f['email'].errors['required']">L'email est requis</span>
+            <span *ngIf="f['email'].errors['email']">Format email invalide</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <label for="password" class="form-label fw-bold small text-muted">Mot de passe</label>
+            <a routerLink="/forgot-password" class="text-warning text-decoration-none small fw-bold">Oublié ?</a>
+          </div>
+          <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-lock text-muted"></i></span>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              class="form-control border-0 py-2"
+              formControlName="password"
+              placeholder="••••••••"
+              [class.is-invalid]="submitted && f['password'].errors"
+            />
+            <button
+              type="button"
+              class="btn btn-white border-0 px-3"
+              (click)="togglePasswordVisibility()"
+            >
+              <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <div class="text-danger small mt-1 ms-3" *ngIf="submitted && f['password'].errors">
+            <span *ngIf="f['password'].errors['required']">Mot de passe requis</span>
+          </div>
+        </div>
+
+        <div class="form-check mb-4 ms-2">
+          <input class="form-check-input" type="checkbox" id="rememberMe">
+          <label class="form-check-label small text-muted" for="rememberMe">
+            Se souvenir de moi
+          </label>
+        </div>
+
+        <!-- Bouton de Soumission -->
+        <button
+          type="submit"
+          class="btn btn-warning w-100 rounded-pill py-2 fw-bold shadow-sm mb-4"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading">Se Connecter</span>
+          <div *ngIf="loading" class="spinner-border spinner-border-sm text-dark" role="status"></div>
+        </button>
+
+        <div class="text-center">
+          <p class="small text-muted mb-0">Pas encore de compte ?
+            <a routerLink="/register" class="text-dark fw-bold text-decoration-none">S'inscrire ici</a>
+          </p>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

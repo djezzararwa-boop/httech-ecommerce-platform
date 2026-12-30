@@ -1,0 +1,327 @@
+<div class="admin-wrapper bg-light min-vh-100 d-flex flex-column">
+  <div class="container py-5 flex-grow-1">
+
+    <div *ngIf="formSuccess || formError" class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+      <div class="toast show shadow-lg border-0 rounded-4 px-4 py-3 text-white"
+           [ngClass]="formSuccess ? 'bg-success' : 'bg-danger'" role="alert">
+        <div class="toast-body d-flex align-items-center gap-3 fw-semibold">
+          <i class="fas fa-2x" [ngClass]="formSuccess ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'"></i>
+          <div>
+            <div class="small text-uppercase fw-bold opacity-75">{{ formSuccess ? 'Succès' : 'Notification' }}</div>
+            <div>{{ formSuccess || formError }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row align-items-center mb-5 pb-3 border-bottom border-light">
+      <div class="col-md-8" *ngIf="!showForm && !selectedCategory">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7 shadow-2xs">
+          <i class="fas fa-tags me-1"></i> Catalogue & Catégories
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1 tracking-tight">Liste des Catégories</h1>
+        <p class="text-muted mb-0">Pilotez votre catalogue et explorez l'organisation de vos produits haut de gamme.</p>
+      </div>
+
+      <div class="col-md-8" *ngIf="selectedCategory">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7">
+          <i class="fas fa-folder-open me-1"></i> Espace Produits
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1 tracking-tight">{{ selectedCategory.name }}</h1>
+        <p class="text-muted mb-0">{{ selectedCategory.description || 'Découvrez la sélection d’articles associés à cette catégorie.' }}</p>
+      </div>
+
+      <div class="col-md-8" *ngIf="showForm">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7">
+          <i class="fas fa-edit me-1"></i> Gestion du Catalogue
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1 tracking-tight">{{ editingCategory ? 'Modifier la catégorie' : 'Nouvelle Catégorie' }}</h1>
+        <p class="text-muted mb-0">Renseignez les informations de la catégorie.</p>
+      </div>
+
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <button class="btn btn-light border rounded-pill px-4 py-2 shadow-2xs fw-semibold me-2 transition-all" *ngIf="selectedCategory" (click)="selectedCategory = null">
+          <i class="fas fa-arrow-left me-2 text-secondary"></i> Retour
+        </button>
+        <button class="btn btn-white border shadow-2xs rounded-pill px-4 py-2 fw-semibold me-2 text-dark transition-all" (click)="router.navigate(['/home'])">
+          <i class="fas fa-store me-2 text-warning"></i> Boutique
+        </button>
+        <button class="btn btn-warning rounded-pill px-4 py-2 shadow-sm fw-bold text-dark transition-all" (click)="openForm()" *ngIf="!showForm && !selectedCategory && isAdmin">
+          <i class="fas fa-plus-circle me-2"></i> Nouvelle Catégorie
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="selectedCategory && !showForm" class="row g-4">
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white sticky-top" style="top: 20px;">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden shadow-2xs bg-light mb-3 border">
+            <img [src]="selectedCategory.imageUrl || 'assets/placeholder.png'"
+                 class="w-100 h-100 object-fit-cover"
+                 alt="Visuel catégorie">
+          </div>
+          <h3 class="fw-bold text-dark fs-4 mb-2">{{ selectedCategory.name }}</h3>
+          <p class="text-muted small mb-4">{{ selectedCategory.description || 'Aucune description détaillée.' }}</p>
+
+          <div class="border-top pt-3 text-start">
+            <div class="d-flex justify-content-between align-items-center text-muted small">
+              <span class="fw-semibold"><i class="fas fa-boxes me-1 text-warning"></i> Articles en stock</span>
+              <span class="badge bg-dark rounded-pill px-3 py-1 fw-bold">{{ categoryProducts.length }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white d-flex flex-column justify-content-between" style="min-height: 600px;">
+
+          <div>
+            <h4 class="fw-bold mb-4 text-dark d-flex align-items-center gap-2">
+              <i class="fas fa-microchip text-warning"></i> Produits de la catégorie
+            </h4>
+
+            <div *ngIf="loadingProducts" class="text-center py-5">
+              <div class="spinner-border text-warning" role="status"></div>
+              <p class="text-muted small mt-2 fw-semibold">Chargement des produits...</p>
+            </div>
+
+            <div *ngIf="!loadingProducts && categoryProducts.length === 0" class="text-center py-5 text-muted">
+              <i class="fas fa-box-open fa-3x text-muted opacity-25 mb-3"></i>
+              <h5 class="fw-bold text-dark">Aucun produit disponible</h5>
+              <p class="small text-muted mb-0">Il n'y a actuellement aucun article rattaché à cette catégorie.</p>
+            </div>
+
+            <div class="row g-4" *ngIf="!loadingProducts && categoryProducts.length > 0">
+              <div class="col-md-6" *ngFor="let produit of paginatedCategoryProducts">
+                <div class="card border border-light shadow-2xs rounded-4 h-100 bg-white product-card position-relative overflow-hidden p-2"
+                     (click)="viewProductDetail(produit.id)" style="cursor: pointer;">
+
+                  <div class="position-absolute top-0 end-0 m-3 z-2">
+                    <span class="badge bg-dark text-white px-3 py-1 rounded-pill small fw-bold shadow-sm">
+                      {{ produit.type || 'HARDWARE' }}
+                    </span>
+                  </div>
+
+                  <div class="bg-light rounded-3 overflow-hidden ratio ratio-16x9 mb-3">
+                    <img [src]="produit.imageUrl || 'assets/placeholder.png'"
+                         class="object-fit-cover w-100 h-100"
+                         alt="Produit">
+                  </div>
+
+                  <div class="card-body d-flex flex-column p-2">
+                    <span class="text-uppercase text-warning fw-bold fs-8 tracking-wider mb-1">{{ produit.brand || 'HT-TECH Original' }}</span>
+                    <h5 class="fw-bold text-dark text-truncate mb-2 fs-6">{{ produit.name || produit.nom }}</h5>
+
+                    <p class="text-muted small mb-3 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                      {{ produit.description || 'Matériel certifié de haute performance pour professionnels et passionnés.' }}
+                    </p>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center mt-auto">
+                      <div>
+                        <span class="text-muted small d-block text-uppercase fs-8">Prix</span>
+                        <span class="fw-extrabold text-success fs-5">{{ produit.price || produit.prix }} DZD</span>
+                      </div>
+                      <div>
+                        <span class="badge bg-light text-secondary border px-2 py-1 rounded-3 small">
+                          Stock : <strong class="text-dark">{{ produit.stock !== undefined ? produit.stock : 'En stock' }}</strong>
+                        </span>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-center bg-white pt-4 mt-4 border-top gap-3" *ngIf="categoryProducts.length > productPageSize">
+            <div class="text-muted small">
+              Affichage de <span class="fw-bold text-dark">{{ (productCurrentPage - 1) * productPageSize + 1 }}</span> à
+              <span class="fw-bold text-dark">{{ productCurrentPage * productPageSize > categoryProducts.length ? categoryProducts.length : productCurrentPage * productPageSize }}</span>
+              sur un total de <span class="fw-bold text-dark">{{ categoryProducts.length }}</span> articles
+            </div>
+            <app-pagination
+              [currentPage]="productCurrentPage"
+              [pageSize]="productPageSize"
+              [totalItems]="categoryProducts.length"
+              (pageChange)="onProductPageChange($event)">
+            </app-pagination>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 mb-5 overflow-hidden bg-white" *ngIf="showForm && isAdmin">
+      <div class="card-header text-white p-4 d-flex justify-content-between align-items-center" style="background-color: #0f172a;">
+        <h4 class="mb-0 fw-bold">{{ editingCategory ? '✏️ Modifier la catégorie' : '🚀 Créer une catégorie' }}</h4>
+        <button class="btn-close btn-close-white" (click)="closeForm()"></button>
+      </div>
+
+      <div class="card-body p-4 p-lg-5">
+        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="row g-4">
+          <div class="col-lg-8">
+            <div class="row g-4">
+              <div class="col-12">
+                <label class="form-label fw-bold text-dark mb-2">Nom de la catégorie *</label>
+                <input type="text" formControlName="name"
+                       [class.is-invalid]="categoryForm.get('name')?.touched && categoryForm.get('name')?.invalid"
+                       class="form-control form-control-lg rounded-3 shadow-none border-light bg-light" placeholder="ex: Composants PC">
+                <div class="invalid-feedback">Le nom doit contenir entre 2 et 100 caractères.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold text-dark mb-2">Description détaillée</label>
+                <textarea formControlName="description" class="form-control rounded-3 shadow-none border-light bg-light" rows="4" placeholder="Description de la catégorie..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 border-start ps-lg-4">
+            <label class="form-label fw-bold text-dark mb-2">Visuel de couverture</label>
+            <div class="rounded-3 d-flex flex-column align-items-center justify-content-center p-3 border bg-light text-center">
+              <div *ngIf="imagePreview" class="position-relative w-100 mb-2">
+                <img [src]="imagePreview" class="img-fluid rounded-3 shadow-sm" style="max-height: 180px; width: 100%; object-fit: contain;">
+                <button type="button" class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-1" (click)="imagePreview = null">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div *ngIf="!imagePreview" class="py-4">
+                <i class="fas fa-cloud-upload-alt fs-2 text-muted mb-2"></i>
+                <p class="small text-muted mb-0">Glissez ou sélectionnez une image</p>
+              </div>
+              <input type="file" (change)="onImageSelected($event)" class="form-control form-control-sm mt-2 border-0 bg-white shadow-sm">
+            </div>
+          </div>
+
+          <div class="col-12 border-top pt-4 d-flex justify-content-end gap-3">
+            <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="closeForm()">Annuler</button>
+            <button type="submit" class="btn btn-dark rounded-pill px-5 fw-bold shadow-sm" [disabled]="categoryForm.invalid">
+              <span *ngIf="formLoading" class="spinner-border spinner-border-sm me-2"></span>
+              {{ editingCategory ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-2xs rounded-4 mb-4 p-3 bg-white" *ngIf="!showForm && !selectedCategory">
+      <div class="row align-items-center g-3">
+        <div class="col-md-auto">
+          <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+            <i class="fas fa-filter me-2 text-warning"></i> Filtre dynamique
+          </span>
+        </div>
+        <div class="col-md-5">
+          <div class="input-group bg-light rounded-pill border overflow-hidden">
+            <span class="input-group-text bg-transparent border-0 ps-3 text-muted">
+              <i class="fas fa-search"></i>
+            </span>
+            <input type="text" class="form-control shadow-none border-0 bg-transparent py-2"
+                   placeholder="Rechercher par nom ou description..."
+                   [(ngModel)]="searchTerm"
+                   (ngModelChange)="currentPage = 1">
+          </div>
+        </div>
+        <div class="col-md text-md-end text-muted small fw-medium">
+          Résultats affichés : <span class="badge bg-dark rounded-pill px-2.5 py-1 text-white">{{ filteredCategories.length }}</span> catégorie(s)
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-warning" style="width: 3rem; height: 3rem;" role="status"></div>
+      <p class="text-muted mt-3 fw-semibold">Chargement du catalogue...</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" *ngIf="!showForm && !selectedCategory && !loading">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light text-uppercase fs-8 text-secondary tracking-wider border-bottom">
+          <tr>
+            <th class="py-3 ps-4" style="width: 90px;">Visuel</th>
+            <th class="py-3">Désignation</th>
+            <th class="py-3">Description</th>
+            <th class="py-3 text-center" style="width: 140px;">Statut</th>
+            <th class="text-end pe-4 py-3" *ngIf="isAdmin" style="width: 120px;">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let cat of paginatedCategories" (click)="selectCategory(cat)" class="transition-all" style="cursor: pointer;">
+
+            <td class="ps-4 py-3">
+              <div class="position-relative d-inline-block">
+                <img [src]="cat.imageUrl || 'assets/placeholder.png'"
+                     class="rounded-3 shadow-2xs border object-fit-cover"
+                     width="50" height="50"
+                     alt="Catégorie">
+              </div>
+            </td>
+
+            <td>
+              <div class="fw-bold text-dark fs-6 mb-0">{{ cat.name }}</div>
+              <div class="text-muted fs-8">ID: #CAT-{{ cat.id || '00' }}</div>
+            </td>
+
+            <td>
+                <span class="text-muted small d-inline-block text-truncate" style="max-width: 350px;">
+                  {{ cat.description || 'Aucune description enregistrée pour le moment.' }}
+                </span>
+            </td>
+
+            <td class="text-center">
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold fs-8">
+                  <i class="fas fa-circle fs-9 me-1" style="font-size: 6px;"></i> Actif
+                </span>
+            </td>
+
+            <td class="text-end pe-4" *ngIf="isAdmin" (click)="$event.stopPropagation()">
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-light btn-sm rounded-circle shadow-2xs text-primary border d-flex align-items-center justify-content-center"
+                        style="width: 34px; height: 34px;"
+                        (click)="openForm(cat)"
+                        title="Modifier la catégorie">
+                  <i class="fas fa-pen fa-xs"></i>
+                </button>
+                <button class="btn btn-light btn-sm rounded-circle shadow-2xs text-danger border d-flex align-items-center justify-content-center"
+                        style="width: 34px; height: 34px;"
+                        (click)="deleteCategory(cat)"
+                        title="Supprimer la catégorie">
+                  <i class="fas fa-trash-alt fa-xs"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredCategories.length === 0">
+            <td [attr.colspan]="isAdmin ? 5 : 4" class="text-center py-5">
+              <div class="py-4">
+                <i class="fas fa-folder-open text-muted opacity-25 fa-3x mb-3"></i>
+                <p class="text-dark fw-bold mb-1">Aucune catégorie trouvée</p>
+                <p class="text-muted small mb-0">Essayez de modifier vos termes de recherche.</p>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center bg-white p-4 border-top gap-3" *ngIf="filteredCategories.length > pageSize">
+        <div class="text-muted small">
+          Affichage de <span class="fw-bold text-dark">{{ (currentPage - 1) * pageSize + 1 }}</span> à
+          <span class="fw-bold text-dark">{{ currentPage * pageSize > filteredCategories.length ? filteredCategories.length : currentPage * pageSize }}</span>
+          sur un total de <span class="fw-bold text-dark">{{ filteredCategories.length }}</span> éléments
+        </div>
+        <app-pagination
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredCategories.length"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      </div>
+
+    </div>
+
+  </div>
+</div>

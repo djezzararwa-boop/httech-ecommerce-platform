@@ -1,0 +1,49 @@
+
+.bg-dark-soft { background-color: rgba(15, 23, 42, 0.1); }
+.bg-warning-soft { background-color: rgba(250, 204, 21, 0.15); }
+
+.admin-action-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: 1px solid rgba(0,0,0,0.05) !important;
+}
+
+.admin-action-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.08) !important;
+  background-color: #ffffff;
+}
+
+.admin-action-card:hover .icon-box {
+  transform: scale(1.1);
+}
+
+.icon-box {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.fw-black { font-weight: 900; }
+.letter-spacing-1 { letter-spacing: 1px; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.container {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.stat-card {
+  border-left: 4px solid #facc15 !important;
+}
+
+.btn-warning:hover {
+  background-color: #eab308;
+  color: #000;
+}

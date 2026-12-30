@@ -1,0 +1,14 @@
+package org.projet.repository;
+
+import org.projet.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByEmail(String email);
+//    boolean existsByEmail(String email);
+    boolean existsByUsername(String username);
+    Optional<User> findByResetPasswordToken(String resetPasswordToken);
+}
+

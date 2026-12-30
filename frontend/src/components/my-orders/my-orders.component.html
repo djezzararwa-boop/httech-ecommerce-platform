@@ -1,0 +1,140 @@
+<div class="bg-light min-vh-100 py-5">
+  <div class="container" style="max-width: 950px;">
+
+    <div *ngIf="showAlert" class="position-fixed top-0 end-0 p-4" style="z-index: 1080;">
+      <div class="toast show shadow-lg border-0 rounded-4 px-4 py-3 text-white animate-fade-in"
+           [ngClass]="alertType === 'success' ? 'bg-success bg-gradient' : 'bg-danger bg-gradient'">
+        <div class="toast-body d-flex align-items-center gap-3 fw-semibold fs-6">
+          <i class="fas fa-2x" [ngClass]="alertType === 'success' ? 'fa-check-circle text-white' : 'fa-triangle-exclamation text-white'"></i>
+          <div>{{ alertMessage }}</div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+      <div>
+        <h2 class="fw-extrabold text-dark mb-1">📦 Mes Commandes</h2>
+        <p class="text-muted small mb-0">Consultez l'historique de vos achats et gérez vos demandes en cours.</p>
+      </div>
+      <button class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-semibold shadow-sm transition-hover" (click)="router.navigate(['/home'])">
+        <i class="fas fa-store me-2 text-warning"></i> Boutique
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-warning" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+      <p class="text-muted mt-3 fw-semibold">Chargement de vos commandes...</p>
+    </div>
+
+    <div *ngIf="!loading">
+
+     <div *ngIf="clientRiskData" class="card border-0 shadow-sm rounded-4 mb-4 p-4"
+           [ngClass]="clientRiskData.isHighRisk ? 'bg-danger-subtle border-start border-danger border-5' : 'bg-success-subtle border-start border-success border-5'">
+        <div class="d-flex align-items-start gap-3">
+          <i class="fas fa-2x mt-1" [ngClass]="clientRiskData.isHighRisk ? 'fa-shield-alt text-danger' : 'fa-check-double text-success'"></i>
+          <div class="flex-grow-1">
+            <h5 class="fw-bold mb-1" [ngClass]="clientRiskData.isHighRisk ? 'text-danger' : 'text-success'">
+              {{ clientRiskData.isHighRisk ? '🚨 Analyse Profil : Risque Logistique Élevé' : '✨ Profil Client de Confiance' }}
+            </h5>
+            <p class="small mb-3 text-secondary">{{ clientRiskData.predictionMessage }}</p>
+
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fw-bold">
+                📦 Livrées : {{ clientRiskData.deliveredOrders }}
+              </span>
+              <span class="badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fw-bold">
+                ❌ Annulées : {{ clientRiskData.cancelledOrders }}
+              </span>
+              <span class="badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fw-bold">
+                📊 Total : {{ clientRiskData.totalOrders }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="orders.length === 0" class="text-center py-5 bg-white rounded-4 shadow-sm p-5">
+        <i class="fas fa-shopping-bag fa-4x text-warning opacity-50 mb-3"></i>
+        <h4 class="fw-bold text-dark">Aucune commande passée</h4>
+        <p class="text-muted small mb-4">Vous n'avez pas encore effectué d'achats sur notre plateforme.</p>
+        <button class="btn btn-dark rounded-pill px-4 fw-semibold shadow" (click)="router.navigate(['/home'])">
+          Découvrir nos produits
+        </button>
+      </div>
+
+      <div *ngFor="let order of orders" class="card border-0 shadow-sm rounded-4 mb-4 bg-white overflow-hidden transition-all">
+
+        <div class="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center border-bottom">
+          <div>
+            <span class="fw-bold text-dark fs-6 me-2">Commande #{{ order.id }}</span>
+            <span class="text-muted small"><i class="far fa-clock me-1"></i>{{ order.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+          <div>
+            <span class="badge rounded-pill px-3 py-2 fw-bold"
+                  [ngClass]="{
+                    'bg-warning-subtle text-warning border border-warning-subtle': order.status === 'PENDING',
+                    'bg-info-subtle text-info border border-info-subtle': order.status === 'CONFIRMED',
+                    'bg-primary-subtle text-primary border border-primary-subtle': order.status === 'SHIPPED',
+                    'bg-success-subtle text-success border border-success-subtle': order.status === 'DELIVERED',
+                    'bg-danger-subtle text-danger border border-danger-subtle': order.status === 'CANCELLED'
+                  }">
+              {{
+                order.status === 'PENDING' ? '⏳ En attente' :
+                  (order.status === 'CONFIRMED' ? '✅ Confirmée' :
+                    (order.status === 'SHIPPED' ? '🚚 Expédiée' :
+                      (order.status === 'DELIVERED' ? '📦 Livrée' : '❌ Annulée')))
+              }}
+            </span>
+          </div>
+        </div>
+
+       <div class="card-body p-4">
+          <div class="row g-4 align-items-center">
+
+           <div class="col-md-7">
+              <h6 class="text-uppercase text-secondary fw-bold fs-7 mb-3">Articles commandés</h6>
+              <ul class="list-unstyled mb-0">
+                <li *ngFor="let item of order.items" class="d-flex justify-content-between align-items-center py-2 border-bottom border-light">
+                  <div>
+                    <span class="fw-bold text-dark">{{ item.quantity }}x</span>
+                    <span class="text-secondary ms-2">{{ item.productName }}</span>
+                  </div>
+                  <span class="fw-semibold text-dark">{{ item.unitPrice * item.quantity }} DZ</span>
+                </li>
+              </ul>
+            </div>
+
+           <div class="col-md-5 border-start-md ps-md-4">
+              <div class="bg-light p-3 rounded-3 mb-3">
+                <div class="small text-muted mb-1"><i class="fas fa-map-marker-alt text-danger me-1"></i> Adresse : {{ order.shippingAddress }}, {{ order.city }}</div>
+                <div class="small text-muted mb-1"><i class="fas fa-phone text-warning me-1"></i> Tél : {{ order.phone }}</div>
+                <div *ngIf="getMemberDiscountBadge(order.orderNotes)" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 mt-2 fw-bold" style="font-size: 10px;">
+                  <i class="fas fa-tag me-1"></i> {{ getMemberDiscountBadge(order.orderNotes) }}
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-bold text-secondary">Total payé :</span>
+                <span class="fw-extrabold text-dark fs-5">{{ order.totalPrice | number:'1.0-0' }} <small class="text-muted">DZ</small></span>
+              </div>
+
+              <div *ngIf="canCancel(order.status)" class="text-end">
+                <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold w-100 shadow-sm" (click)="cancelMyOrder(order)">
+                  <i class="fas fa-ban me-1"></i> Annuler cette commande
+                </button>
+              </div>
+
+              <div *ngIf="order.status === 'CANCELLED'" class="text-center text-muted small fst-italic">
+                Cette commande a été annulée.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

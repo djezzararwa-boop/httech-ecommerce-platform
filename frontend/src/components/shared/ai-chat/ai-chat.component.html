@@ -1,0 +1,65 @@
+<div class="ai-chat-widget">
+  <button *ngIf="!isOpen" class="chat-toggle-btn shadow-lg" (click)="toggleChat()">
+    <span class="chat-icon">💬</span>
+    <span class="chat-title-btn">Assistant IA</span>
+  </button>
+
+
+  <div *ngIf="isOpen" class="chat-window shadow-lg card border-0 animate-fade-in">
+    <!-- En-tête -->
+    <div class="card-header bg-gradient-dark text-white d-flex justify-content-between align-items-center py-3 px-4">
+      <div class="d-flex align-items-center">
+        <span class="status-dot me-2"></span>
+        <div class="d-flex flex-column">
+          <h6 class="m-0 fw-bold text-white">Assistant Virtuel 🤖</h6>
+          <small class="text-white-50" style="font-size: 0.75rem;">En ligne &bull; Prêt à vous aider</small>
+        </div>
+      </div>
+      <button type="button" class="btn-close btn-close-white shadow-none" (click)="toggleChat()"></button>
+    </div>
+
+    <div class="card-body chat-body overflow-auto p-3" #scrollContainer>
+      <div class="text-center text-muted small my-2">
+        <span class="px-3 py-1 rounded-pill bg-light border text-secondary" style="font-size: 0.75rem;">
+          ✨ Posez vos questions sur nos produits, prix ou commandes !
+        </span>
+      </div>
+
+      <div *ngFor="let msg of messages" class="mb-3 d-flex" [ngClass]="msg.sender === 'user' ? 'justify-content-end' : 'justify-content-start'">
+        <div class="message-bubble p-3 rounded-4 shadow-sm"
+             [ngClass]="msg.sender === 'user' ? 'user-bubble text-white' : 'ai-bubble text-dark border bg-white'">
+          <p class="m-0 small text-break" style="white-space: pre-line; line-height: 1.5;">{{ msg.text }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="d-flex justify-content-start mb-3">
+        <div class="bg-white text-muted p-3 rounded-4 border shadow-sm small d-flex align-items-center">
+          <div class="typing-dots me-2">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span class="text-secondary fst-italic">L'assistant réfléchit...</span>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="card-footer bg-white border-top p-3">
+      <div class="input-group align-items-center bg-light rounded-pill px-3 py-1 border">
+        <input type="text"
+               [(ngModel)]="userMessage"
+               (keyup.enter)="sendMessage()"
+               class="form-control border-0 bg-transparent shadow-none px-0 py-2 text-dark"
+               placeholder="Écrivez votre message..."
+               [disabled]="loading">
+        <button class="btn btn-warning rounded-circle ms-2 d-flex align-items-center justify-content-center shadow-sm send-btn"
+                style="width: 38px; height: 38px; min-width: 38px;"
+                (click)="sendMessage()"
+                [disabled]="loading || !userMessage.trim()">
+          <span style="font-size: 14px; margin-left: 2px;">➤</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

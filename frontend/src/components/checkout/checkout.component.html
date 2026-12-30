@@ -1,0 +1,251 @@
+<div class="container py-4 position-relative">
+
+  <div *ngIf="showAlertModal" class="toast-banner-wrapper mb-4 animate-slide-down">
+    <div [ngClass]="alertType === 'success' ? 'toast-success' : 'toast-error'"
+         class="toast-banner shadow-lg rounded-4 overflow-hidden position-relative">
+
+      <div class="p-3 p-md-4 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div [ngClass]="alertType === 'success' ? 'bg-success text-white' : 'bg-danger text-white'"
+               class="badge-icon rounded-circle d-flex align-items-center justify-content-center shadow-sm">
+            <i [ngClass]="alertType === 'success' ? 'fas fa-check fa-lg' : 'fas fa-exclamation-triangle fa-lg'"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold mb-1 text-dark">{{ alertTitle }}</h5>
+            <p class="text-secondary mb-0 small">{{ alertMessage }}</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn-close-custom shadow-sm border-0 rounded-circle" (click)="closeAlertModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+     <div class="progress-bar-timer" [ngClass]="alertType === 'success' ? 'bg-success' : 'bg-danger'"></div>
+    </div>
+  </div>
+
+  <!-- En-tête de la page -->
+  <div class="text-center mb-5">
+    <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-2 rounded-pill fw-bold mb-2 shadow-sm">
+      <i class="fas fa-shield-alt me-1"></i> Paiement 100% Sécurisé
+    </span>
+    <h1 class="display-5 fw-bold text-dark">Finaliser votre commande</h1>
+    <p class="text-muted">Remplissez les informations ci-dessous pour valider vos achats en toute sérénité.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-lg p-4 p-md-5 rounded-4 bg-white position-relative overflow-hidden">
+        <div class="position-absolute top-0 start-0 w-100 bg-warning" style="height: 5px;"></div>
+
+        <h4 class="mb-4 fw-bold text-dark d-flex align-items-center">
+          <span class="icon-box bg-warning text-dark rounded-3 d-inline-flex align-items-center justify-content-center me-3 shadow-sm">
+            <i class="fas fa-shipping-fast"></i>
+          </span>
+          Adresse de livraison
+        </h4>
+
+        <form #orderForm="ngForm" (ngSubmit)="submitOrder(orderForm)" novalidate>
+
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Prénom *</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-user"></i></span>
+                <input [(ngModel)]="checkoutForm.firstName" name="firstName" #firstName="ngModel"
+                       (input)="updateUsername()"
+                       class="form-control bg-light border-0 fs-6 shadow-none"
+                       [class.is-invalid]="firstName.invalid && (firstName.touched || orderForm.submitted)"
+                       placeholder="Ex: Arwa" required minlength="2">
+              </div>
+              <div class="invalid-feedback" [style.display]="(firstName.invalid && (firstName.touched || orderForm.submitted)) ? 'block' : 'none'">
+                <span *ngIf="firstName.errors?.['required']">Le prénom est requis.</span>
+                <span *ngIf="firstName.errors?.['minlength']">Le prénom doit contenir au moins 2 caractères.</span>
+              </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Nom *</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-user-tag"></i></span>
+                <input [(ngModel)]="checkoutForm.lastName" name="lastName" #lastName="ngModel"
+                       (input)="updateUsername()"
+                       class="form-control bg-light border-0 fs-6 shadow-none"
+                       [class.is-invalid]="lastName.invalid && (lastName.touched || orderForm.submitted)"
+                       placeholder="Ex: Djezzar" required minlength="2">
+              </div>
+              <div class="invalid-feedback" [style.display]="(lastName.invalid && (lastName.touched || orderForm.submitted)) ? 'block' : 'none'">
+                <span *ngIf="lastName.errors?.['required']">Le nom est requis.</span>
+                <span *ngIf="lastName.errors?.['minlength']">Le nom doit contenir au moins 2 caractères.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Nom d'utilisateur (Auto)</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-id-badge"></i></span>
+                <input [(ngModel)]="checkoutForm.username" name="username" #username="ngModel"
+                       class="form-control bg-light border-0 fs-6 shadow-none text-muted fw-semibold"
+                       placeholder="Prénom + Nom" readonly>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Adresse Email *</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-envelope"></i></span>
+                <input type="email"
+                       [(ngModel)]="checkoutForm.email"
+                       name="email"
+                       #email="ngModel"
+                       class="form-control bg-light border-0 fs-6 shadow-none text-dark"
+                       [class.is-invalid]="email.invalid && (email.touched || orderForm.submitted)"
+                       placeholder="Entrez votre adresse email"
+                       required>
+              </div>
+              <div class="invalid-feedback" [style.display]="(email.invalid && (email.touched || orderForm.submitted)) ? 'block' : 'none'">
+                <span *ngIf="email.errors?.['required']">L'adresse email est requise.</span>
+                <span *ngIf="email.errors?.['email']">Veuillez entrer une adresse email valide.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Numéro de téléphone *</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-phone-alt"></i></span>
+              <input [(ngModel)]="checkoutForm.phone" name="phone" #phone="ngModel"
+                     class="form-control bg-light border-0 fs-6 shadow-none"
+                     [class.is-invalid]="phone.invalid && (phone.touched || orderForm.submitted)"
+                     placeholder="Ex: 0550000000" required pattern="^(0)(5|6|7)[0-9]{8}$">
+            </div>
+            <div class="invalid-feedback" [style.display]="(phone.invalid && (phone.touched || orderForm.submitted)) ? 'block' : 'none'">
+              <span *ngIf="phone.errors?.['required']">Le numéro de téléphone est requis.</span>
+              <span *ngIf="phone.errors?.['pattern']">Format invalide (ex: 0550000000).</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Wilaya (الولاية) *</label>
+            <ng-select [items]="wilayas"
+                       bindLabel="name"
+                       bindValue="name"
+                       [(ngModel)]="checkoutForm.city"
+                       name="city"
+                       #city="ngModel"
+                       [class.is-invalid]="city.invalid && (city.touched || orderForm.submitted)"
+                       placeholder="Sélectionnez votre wilaya"
+                       required>
+            </ng-select>
+            <div *ngIf="city.invalid && (city.touched || orderForm.submitted)" class="text-danger small mt-1" style="display: block;">
+              <i class="fas fa-exclamation-circle me-1"></i> Veuillez sélectionner une wilaya.
+            </div>
+          </div>
+
+         <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Adresse complète *</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-map-marker-alt"></i></span>
+              <input [(ngModel)]="checkoutForm.shippingAddress" name="shippingAddress" #address="ngModel"
+                     class="form-control bg-light border-0 fs-6 shadow-none"
+                     [class.is-invalid]="address.invalid && (address.touched || orderForm.submitted)"
+                     placeholder="Ex: Cité 100 logements, Bâtiment 4..." required minlength="5">
+            </div>
+            <div class="invalid-feedback" [style.display]="(address.invalid && (address.touched || orderForm.submitted)) ? 'block' : 'none'">
+              <span *ngIf="address.errors?.['required']">L'adresse est requise.</span>
+              <span *ngIf="address.errors?.['minlength']">L'adresse doit comporter au moins 5 caractères.</span>
+            </div>
+          </div>
+
+         <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase tracking-wider text-muted d-block mb-2">Mode de livraison *</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="deliveryMethod" id="home" [(ngModel)]="checkoutForm.deliveryMethod" value="HOME" required #deliveryMethod="ngModel">
+                <label class="btn btn-outline-light text-dark border w-100 py-3 fw-bold rounded-3 d-flex flex-column align-items-center gap-1 transition-all" for="home">
+                  <i class="fas fa-home fa-lg text-warning mb-1"></i> À domicile
+                </label>
+              </div>
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="deliveryMethod" id="off" [(ngModel)]="checkoutForm.deliveryMethod" value="OFFICE" required>
+                <label class="btn btn-outline-light text-dark border w-100 py-3 fw-bold rounded-3 d-flex flex-column align-items-center gap-1 transition-all" for="off">
+                  <i class="fas fa-store fa-lg text-warning mb-1"></i> Point Relais
+                </label>
+              </div>
+            </div>
+            <div *ngIf="deliveryMethod.invalid && (deliveryMethod.touched || orderForm.submitted)" class="text-danger small mt-1" style="display: block;">
+              <i class="fas fa-exclamation-circle me-1"></i> Veuillez choisir un mode de livraison.
+            </div>
+          </div>
+
+         <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase tracking-wider text-muted">Notes de livraison (Optionnel)</label>
+            <textarea [(ngModel)]="checkoutForm.orderNotes" name="orderNotes"
+                      class="form-control bg-light border-0 shadow-none" rows="2"
+                      placeholder="Ex: Sonner à l'interphone 12, ou instructions particulières pour le livreur..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100 btn-lg rounded-pill fw-bold shadow-lg py-3 text-dark transition-all hover-scale" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting"><i class="fas fa-check-circle me-2"></i> Confirmer la commande</span>
+            <span *ngIf="isSubmitting"><span class="spinner-border spinner-border-sm me-2"></span> Traitement en cours...</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-lg p-4 rounded-4 bg-white sticky-top" style="top: 20px;">
+        <h4 class="mb-4 fw-bold text-dark d-flex justify-content-between align-items-center">
+          <span>Résumé</span>
+          <span class="badge bg-light text-dark fs-6 rounded-pill px-3">{{cartItems.length}} articles</span>
+        </h4>
+
+        <div class="d-flex flex-column gap-3 overflow-auto pe-1" style="max-height: 380px;">
+          <div *ngFor="let item of cartItems" class="d-flex align-items-center gap-3 p-2 rounded-3 hover-bg">
+            <img [src]="item.imageUrl || 'assets/placeholder.png'" style="width: 60px; height: 60px; object-fit: cover;" class="rounded-3 shadow-sm border">
+            <div class="flex-grow-1">
+              <div class="fw-bold text-dark text-truncate" style="max-width: 180px;">{{item.name}}</div>
+              <small class="text-muted">Qté : <strong>{{item.quantity}}</strong></small>
+            </div>
+            <div class="fw-bold text-dark">{{item.totalPrice | number:'1.0-0'}} DZ</div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top">
+          <div class="d-flex justify-content-between mb-2 text-muted">
+            <span>Sous-total</span>
+            <span>{{subtotal | number:'1.0-0'}} DZ</span>
+          </div>
+
+          <div *ngIf="isLoggedIn && memberDiscountPercentage > 0" class="d-flex justify-content-between mb-2 text-danger">
+            <span class="fw-semibold small">
+              <i class="fas fa-crown me-1 text-warning"></i> Avantage Membre (-{{ memberDiscountPercentage }}%)
+            </span>
+            <span class="fw-bold">- {{ discountAmount | number:'1.0-0' }} DZ</span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-3 text-muted">
+            <span>Livraison</span>
+            <span class="text-muted small fw-semibold">Calculé selon la Wilaya</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-2">
+            <span class="fw-bold fs-5 text-dark">Total Net</span>
+            <span class="h3 fw-bold text-warning mb-0">{{ cartTotal | number:'1.0-0' }} DZ</span>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-light rounded-3 d-flex align-items-center gap-3">
+          <i class="fas fa-shield-alt fa-2x text-warning"></i>
+          <small class="text-muted lh-sm">Paiement à la livraison. Vérifiez votre colis avant de régler.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,137 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm px-0">
+  <div class="container">
+
+    <a class="navbar-brand fw-bold fs-4" (click)="navigateTo('home')" style="cursor:pointer;">
+      ht<span class="text-warning">tech</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 gap-xl-4">
+
+      <div *ngIf="isAuthenticated && memberDiscount > 0" class="d-none d-lg-flex align-items-center bg-success-subtle border border-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">
+        <i class="fas fa-tag me-1"></i> Remise Membre : -{{ memberDiscount }}%
+      </div>
+
+      <ng-container *ngIf="isAuthenticated; else loginBlock">
+        <div class="d-flex align-items-center cursor-pointer" (click)="navigateTo('profile')" *ngIf="!isAdmin">
+          <i class="fas fa-user-circle fs-3 text-warning"></i>
+          <div class="ms-2 d-none d-xl-block">
+            <div class="fw-semibold small text-white">{{ username }}</div>
+            <small class="text-muted" style="font-size: 10px;">Mon Profil</small>
+          </div>
+        </div>
+
+       <div class="d-flex align-items-center cursor-pointer" *ngIf="isAdmin">
+          <i class="fas fa-user-shield fs-3 text-warning"></i>
+          <div class="ms-2 d-none d-xl-block">
+            <div class="fw-semibold small text-white">{{ username }}</div>
+            <small class="text-warning" style="font-size: 10px;">Administrateur</small>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #loginBlock>
+        <div class="d-flex align-items-center cursor-pointer" (click)="navigateTo('login')">
+          <i class="fas fa-sign-in-alt fs-4 text-light"></i>
+          <div class="ms-2 d-none d-xl-block">
+            <div class="fw-semibold text-white small">Connexion</div>
+            <small class="text-muted" style="font-size: 10px;">Espace Client</small>
+          </div>
+        </div>
+      </ng-template>
+
+      <div *ngIf="!isAdmin" class="position-relative cursor-pointer px-2" (click)="navigateTo('cart')">
+        <i class="fas fa-shopping-cart fs-4 text-light"></i>
+        <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" style="font-size: 10px;">
+          {{ cartCount }}
+        </span>
+      </div>
+
+      <div class="d-none d-md-flex align-items-center border-start ps-3 ms-2" style="border-color: #444 !important;">
+        <i class="fas fa-headset fs-5 text-warning me-2"></i>
+        <div class="lh-1">
+          <small class="text-light d-block small" style="font-size: 10px;">Support</small>
+          <small class="fw-bold text-white small">24/7</small>
+        </div>
+      </div>
+
+      <button *ngIf="isAuthenticated" class="btn btn-sm btn-outline-danger border-0" (click)="logout()" title="Déconnexion">
+        <i class="fas fa-power-off"></i>
+      </button>
+
+    </div>
+  </div>
+</nav>
+
+<div class="secondary-nav">
+  <div class="container">
+    <div class="secondary-wrapper">
+
+      <div class="nav-link-custom"
+           routerLink="/home"
+           [queryParams]="{ type: 'SOFTWARE' }"
+           routerLinkActive="active">
+        <i class="fas fa-code nav-icon-box text-primary"></i>
+        <span>Logiciels & Applications</span>
+      </div>
+
+      <div class="nav-link-custom"
+           routerLink="/home"
+           [queryParams]="{ type: 'HARDWARE' }"
+           routerLinkActive="active">
+        <i class="fas fa-laptop nav-icon-box text-warning"></i>
+        <span>Matériel High-Tech</span>
+      </div>
+
+      <!-- 🌟 Lien Catégories accessible à tous (Passagers et Fidèles) pour explorer -->
+      <div class="nav-link-custom"
+           routerLink="/categories"
+           routerLinkActive="active">
+        <i class="fas fa-th-large nav-icon-box text-info"></i>
+        <span>Catégories</span>
+      </div>
+
+     <div class="nav-link-custom"
+           *ngIf="isAuthenticated && !isAdmin"
+           routerLink="/my-orders"
+           routerLinkActive="active">
+        <i class="fas fa-box-open nav-icon-box text-success"></i>
+        <span>Mes Commandes</span>
+      </div>
+
+      <div class="nav-link-custom"
+           *ngIf="isAdmin"
+           routerLink="/admin"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }">
+        <i class="fas fa-chart-line nav-icon-box text-warning"></i>
+        <span>Tableau de bord</span>
+      </div>
+
+
+      <div class="nav-link-custom"
+           *ngIf="isAdmin"
+           routerLink="/admin/products"
+           routerLinkActive="active">
+        <i class="fas fa-box nav-icon-box"></i>
+        <span>Gestion Stock</span>
+      </div>
+
+     <div class="nav-link-custom"
+           *ngIf="isAdmin"
+           routerLink="/admin/orders"
+           routerLinkActive="active">
+        <i class="fas fa-clipboard-list nav-icon-box text-success"></i>
+        <span>Commandes</span>
+      </div>
+
+     <div class="nav-link-custom"
+           *ngIf="isAdmin"
+           routerLink="/admin/configurations"
+           routerLinkActive="active">
+        <i class="fas fa-cogs nav-icon-box text-info"></i>
+        <span>Remise</span>
+      </div>
+
+    </div>
+  </div>
+</div>

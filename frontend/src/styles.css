@@ -1,0 +1,79 @@
+
+@import "@ng-select/ng-select/themes/default.theme.css";
+
+html {
+  font-size: 13.5px;
+  scroll-behavior: smooth;
+}
+
+body {
+  zoom: 70%;
+  background-color: #f8f9fa;
+  color: #212529;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ng-select.custom-select-lg .ng-select-container {
+  height: 46px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid #dee2e6 !important;
+  background-color: #ffffff !important;
+  padding-left: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease-in-out;
+}
+
+.ng-select.custom-select-lg .ng-select-container:hover {
+  border-color: #ffc107 !important;
+  box-shadow: 0 4px 8px rgba(255, 193, 7, 0.15) !important;
+}
+
+.ng-select.ng-select-focused .ng-select-container {
+  border-color: #ffc107 !important;
+  box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.2) !important;
+}
+
+.ng-dropdown-panel {
+  border-radius: 10px !important;
+  border: none !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+
+.card, .navbar, .btn, .form-control, .alert {
+  border-radius: 10px !important;
+}
+
+.card {
+  border: none !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.btn {
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  letter-spacing: 0.3px;
+}
+
+
+.form-control, .form-select {
+  border-radius: 8px !important;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.95rem;
+  border: 1.5px solid #dee2e6;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}

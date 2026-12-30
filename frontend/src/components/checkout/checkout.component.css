@@ -1,0 +1,90 @@
+
+.icon-box {
+  width: 40px;
+  height: 40px;
+}
+
+.toast-banner {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.toast-success {
+  border-left: 6px solid #198754 !important;
+}
+
+.toast-error {
+  border-left: 6px solid #dc3545 !important;
+}
+
+.badge-icon {
+  width: 45px;
+  height: 45px;
+  min-width: 45px;
+}
+
+.btn-close-custom {
+  background: #f8f9fa;
+  color: #6c757d;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.btn-close-custom:hover {
+  background: #e9ecef;
+  color: #000;
+}
+
+.progress-bar-timer {
+  height: 4px;
+  width: 100%;
+  animation: timerProgress 5s linear forwards;
+}
+
+@keyframes timerProgress {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.animate-slide-down {
+  animation: slideDown 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes slideDown {
+  0% {
+    transform: translateY(-25px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.btn-check:checked + .btn-outline-light {
+  background-color: #fff3cd !important;
+  border-color: #ffc107 !important;
+  color: #000 !important;
+  box-shadow: 0 0.5rem 1rem rgba(255, 193, 7, 0.15);
+}
+
+.transition-all {
+  transition: all 0.2s ease-in-out;
+}
+
+.hover-scale:hover {
+  transform: translateY(-2px);
+}
+
+.hover-bg:hover {
+  background-color: #f8f9fa;
+}

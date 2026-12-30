@@ -1,0 +1,24 @@
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  position: relative;
+}
+
+.quantity-input:focus {
+  box-shadow: none;
+  border-color: #ffc107;
+}
+
+.fw-extrabold {
+  font-weight: 800;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 1.25rem !important;
+  }
+}

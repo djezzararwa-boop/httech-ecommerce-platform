@@ -1,0 +1,57 @@
+<div class="container py-5 min-vh-100 d-flex align-items-center justify-content-center">
+  <div class="row justify-content-center w-100">
+    <div class="col-md-9 col-lg-7">
+      <div class="card border-0 shadow-lg p-4 p-md-5 rounded-4 bg-white text-center position-relative overflow-hidden">
+
+
+        <div class="position-absolute top-0 start-0 w-100 bg-warning" style="height: 6px;"></div>
+
+        <div class="mb-3">
+          <div class="success-icon-wrapper bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm animate-bounce" style="width: 70px; height: 70px;">
+            <i class="fas fa-check-circle fa-2x"></i>
+          </div>
+        </div>
+
+       <h2 class="fw-bold text-dark mb-1">Commande validée !</h2>
+        <p class="text-secondary mb-4 small">Merci pour votre confiance. Votre commande a été enregistrée avec succès et est en cours de préparation.</p>
+
+      <div class="p-3 bg-light rounded-4 mb-4 border border-light-subtle d-flex justify-content-between align-items-center px-4">
+          <div class="text-start">
+            <span class="small text-muted d-block text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.5px;">Référence</span>
+            <span class="h6 fw-bold text-dark mb-0 font-monospace">#{{ orderId }}</span>
+          </div>
+          <div class="text-end" *ngIf="purchasedItems.length > 0">
+            <span class="small text-muted d-block text-uppercase fw-semibold" style="font-size: 10px; letter-spacing: 0.5px;">Articles</span>
+            <span class="badge bg-dark text-white rounded-pill px-3">{{ purchasedItems.length }} articles</span>
+          </div>
+        </div>
+
+       <div class="text-start mb-4" *ngIf="purchasedItems.length > 0">
+          <label class="form-label fw-bold small text-uppercase tracking-wider text-muted mb-2">Détails des articles commandés</label>
+          <div class="d-flex flex-column gap-2 overflow-auto pe-1 border rounded-4 p-3 bg-light" style="max-height: 240px;">
+            <div *ngFor="let item of purchasedItems" class="d-flex align-items-center gap-3 p-2 rounded-3 bg-white shadow-sm border-0">
+              <img [src]="item.imageUrl || 'assets/placeholder.png'" style="width: 50px; height: 50px; object-fit: cover;" class="rounded-3 border">
+              <div class="flex-grow-1 text-truncate">
+                <div class="fw-bold text-dark text-truncate small" style="max-width: 200px;">{{ item.name }}</div>
+                <small class="text-muted">Qté : <strong>{{ item.quantity }}</strong></small>
+              </div>
+              <div class="fw-bold text-dark small">{{ item.totalPrice | number }} DZ</div>
+            </div>
+          </div>
+        </div>
+
+       <div class="d-flex justify-content-between align-items-center px-3 py-2 mb-4 border-top border-bottom" *ngIf="totalAmount > 0">
+          <span class="fw-bold text-dark small text-uppercase">Total payé (à la livraison)</span>
+          <span class="h5 fw-bold text-warning mb-0">{{ totalAmount | number }} DZ</span>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button class="btn btn-warning btn-lg rounded-pill fw-bold text-dark shadow-sm py-3 transition-all hover-scale" (click)="goToHome()">
+            <i class="fas fa-home me-2"></i> Retour à l'accueil
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

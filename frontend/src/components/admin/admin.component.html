@@ -1,0 +1,330 @@
+<div class="admin-wrapper bg-light min-vh-100 py-5">
+  <div class="container py-4">
+
+    <div class="p-5 mb-5 rounded-4 shadow-lg text-white position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+      <div class="position-relative" style="z-index: 2;">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+          <i class="fas fa-shield-alt me-1"></i> Centre de Contrôle & Statistiques
+        </span>
+        <h1 class="display-5 fw-bold mb-2">Tableau de bord Administrateur</h1>
+        <p class="opacity-75 mb-0 lead">Pilotez vos performances financières, vos stocks et vos flux en toute simplicité chez httech.</p>
+      </div>
+      <i class="fas fa-chart-pie position-absolute end-0 bottom-0 m-4 opacity-10 d-none d-lg-block" style="font-size: 9rem; transform: rotate(-15deg);"></i>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-12">
+        <h5 class="fw-bold text-dark mb-0 d-flex align-items-center">
+          <i class="fas fa-tools me-2 text-warning"></i>Outils de gestion rapide
+        </h5>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm admin-action-card rounded-4 p-2 cursor-pointer transition-all hover-scale bg-white" (click)="navigateTo('products')">
+          <div class="card-body d-flex align-items-center gap-4">
+            <div class="icon-box bg-warning-subtle text-warning rounded-4 p-3 fs-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 65px; height: 65px;">
+              <i class="fas fa-laptop-code"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">Produits</h5>
+              <p class="small text-muted mb-0 text-truncate">Gérer le catalogue complet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm admin-action-card rounded-4 p-2 cursor-pointer transition-all hover-scale bg-white" (click)="navigateTo('categories')">
+          <div class="card-body d-flex align-items-center gap-4">
+            <div class="icon-box bg-dark-subtle text-dark rounded-4 p-3 fs-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 65px; height: 65px;">
+              <i class="fas fa-layer-group"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">Catégories</h5>
+              <p class="small text-muted mb-0 text-truncate">Organiser vos rayons</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm admin-action-card rounded-4 p-2 cursor-pointer transition-all hover-scale bg-white" (click)="navigateTo('orders')">
+          <div class="card-body d-flex align-items-center gap-4">
+            <div class="icon-box bg-success-subtle text-success rounded-4 p-3 fs-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 65px; height: 65px;">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">Commandes</h5>
+              <p class="small text-muted mb-0 text-truncate">Suivi des ventes et flux</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-12">
+        <h5 class="fw-bold text-dark mb-0 d-flex align-items-center">
+          <i class="fas fa-chart-line me-2 text-warning"></i>Indicateurs de performance
+        </h5>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 stat-card bg-white h-100">
+          <div class="card-body d-flex justify-content-between align-items-center p-4">
+            <div>
+              <p class="text-muted small fw-bold text-uppercase mb-1">Ventes de la Semaine</p>
+              <h3 class="fw-bold mb-0 text-dark">{{ weeklySales | number:'1.0-0' }} <span class="fs-6 text-muted">DZ</span></h3>
+            </div>
+            <div class="p-3 bg-primary-subtle rounded-circle text-primary fs-4 shadow-sm" style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-calendar-week"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 stat-card bg-white h-100">
+          <div class="card-body d-flex justify-content-between align-items-center p-4">
+            <div>
+              <p class="text-muted small fw-bold text-uppercase mb-1">Ventes du Mois</p>
+              <h3 class="fw-bold mb-0 text-dark">{{ monthlySales | number:'1.0-0' }} <span class="fs-6 text-muted">DZ</span></h3>
+            </div>
+            <div class="p-3 bg-success-subtle rounded-circle text-success fs-4 shadow-sm" style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-calendar-alt"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 stat-card bg-white h-100">
+          <div class="card-body d-flex justify-content-between align-items-center p-4">
+            <div>
+              <p class="text-muted small fw-bold text-uppercase mb-1">Total Produits</p>
+              <h3 class="fw-bold mb-0 text-dark">{{ totalProducts }}</h3>
+            </div>
+            <div class="p-3 bg-warning-subtle rounded-circle text-warning fs-4 shadow-sm" style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-box"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 stat-card bg-white h-100">
+          <div class="card-body d-flex justify-content-between align-items-center p-4">
+            <div>
+              <p class="text-muted small fw-bold text-uppercase mb-1">Catégories</p>
+              <h3 class="fw-bold mb-0 text-dark">{{ totalCategories }}</h3>
+            </div>
+            <div class="p-3 bg-dark-subtle rounded-circle text-dark fs-4 shadow-sm" style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-th-large"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+          <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+              <i class="fas fa-fire text-danger me-2"></i> Produits les plus vendus
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                  <th class="py-3 ps-3">Produit</th>
+                  <th class="py-3 text-center">Prix Unitaire</th>
+                  <th class="py-3 text-end pe-3">Quantité vendue</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let item of topProducts">
+                  <td class="ps-3 fw-bold text-dark">
+                    <div class="d-flex align-items-center">
+                      <i class="fas fa-award text-warning me-2 fs-5"></i>
+                      <span>{{ item.name }}</span>
+                    </div>
+                  </td>
+                  <td class="text-center fw-semibold text-secondary">
+                    {{ item.unitPrice | number:'1.0-0' }} DZ
+                  </td>
+                  <td class="text-end pe-3">
+                    <span class="badge bg-warning-subtle text-dark fw-bold px-3 py-2 rounded-pill shadow-sm">
+                      {{ item.totalQuantity }} unités
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="topProducts.length === 0">
+                  <td colspan="3" class="text-center py-4 text-muted small">Aucune donnée de vente pour le moment.</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+          <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+              <i class="fas fa-crown text-warning me-2"></i> Meilleurs Clients (Top Achats)
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                  <th class="py-3 ps-3">Client</th>
+                  <th class="py-3 text-end pe-3">Total Achats</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let customer of topCustomers">
+                  <td class="ps-3 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px;">
+                        <i class="fas fa-user fs-6"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-0 text-dark">{{ customer.fullName }}</h6>
+                        <small class="text-muted">{{ customer.email }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-end pe-3">
+                    <span class="badge bg-success-subtle text-success fw-bold px-3 py-2 rounded-pill shadow-sm">
+                      {{ customer.totalSpent | number:'1.0-0' }} DZ
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="topCustomers.length === 0">
+                  <td colspan="2" class="text-center py-4 text-muted small">Aucun client enregistré pour l'instant.</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+      <div class="card-header bg-white py-4 px-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+          <i class="fas fa-clock text-warning me-2"></i> Commandes en attente de traitement
+        </h5>
+        <button class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold shadow-sm" (click)="navigateTo('orders')">
+          Voir toutes les commandes <i class="fas fa-arrow-right ms-1"></i>
+        </button>
+      </div>
+
+      <div class="card-body p-0">
+        <div *ngIf="loading" class="text-center py-5">
+          <div class="spinner-border text-warning" role="status"></div>
+        </div>
+
+        <div class="table-responsive" *ngIf="!loading">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-muted small text-uppercase">
+            <tr>
+              <th class="py-3 ps-4">N° ID</th>
+              <th class="py-3">Client & Analyse Risque</th>
+              <th class="py-3">N° de Téléphone</th>
+              <th class="py-3">Total & Remise</th>
+              <th class="py-3">Articles & Quantités commandés</th>
+              <th class="py-3 text-end pe-4">Actions Administratives</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let order of paginatedPendingOrders">
+              <td class="ps-4 py-3 fw-bold text-primary">
+                #{{ order.id }}
+              </td>
+
+              <td>
+                <div class="fw-bold text-dark">{{ order.username || order.firstName + ' ' + order.lastName || 'Client Inconnu' }}</div>
+                <div class="small text-primary mb-1">
+                  <i class="far fa-envelope me-1"></i>{{ order.email || order.user?.email || 'Email non renseigné' }}
+                </div>
+                <small class="text-muted d-block mb-1"><i class="far fa-calendar-alt me-1"></i>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+
+                <div *ngIf="(order.user?.id || order.userId) && clientRisks[order.user?.id || order.userId]" class="mt-1">
+                  <span class="badge rounded-pill px-2 py-1 fw-bold"
+                        [ngClass]="clientRisks[order.user?.id || order.userId].isHighRisk ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'"
+                        style="font-size: 10px;"
+                        [title]="clientRisks[order.user?.id || order.userId].predictionMessage">
+                    <i class="fas" [ngClass]="clientRisks[order.user?.id || order.userId].isHighRisk ? 'fa-exclamation-triangle' : 'fa-check-circle'"></i>
+                    {{ clientRisks[order.user?.id || order.userId].isHighRisk ? '⚠️ Risque Élevé (>3 retours/annulations)' : '✨ Client Stable' }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-phone-alt me-1 text-muted"></i>{{ order.phone || order.phoneNumber || 'Non renseigné' }}
+                </span>
+              </td>
+              <td>
+                <span class="fw-extrabold text-dark fs-6 d-block">{{ order.totalPrice | number:'1.0-0' }} <small class="text-muted">DZ</small></span>
+
+                <ng-container *ngIf="getMemberDiscountBadge(order.orderNotes) as discountText; else passengerClient">
+                  <div class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 mt-1 fw-bold" style="font-size: 11px;">
+                    <i class="fas fa-tag me-1"></i> {{ discountText }}
+                  </div>
+                </ng-container>
+
+                <ng-template #passengerClient>
+                  <div class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-2 py-1 mt-1" style="font-size: 11px;">
+                    <i class="fas fa-user me-1"></i> Client Passager
+                  </div>
+                </ng-template>
+              </td>
+              <td>
+                <ul class="list-unstyled mb-0 small">
+                  <li *ngFor="let item of (order.orderItems || order.items || [])" class="mb-1">
+                    <span class="fw-bold text-dark">• {{ item.productName || item.product?.name || item.name || 'Produit' }}</span>
+                    <span class="badge bg-light text-dark border ms-1 px-2 py-1">x{{ item.quantity }}</span>
+                  </li>
+                  <li *ngIf="!(order.orderItems || order.items)?.length" class="text-muted fst-italic">
+                    Aucun détail d'article
+                  </li>
+                </ul>
+              </td>
+
+              <td class="text-end pe-4">
+                <div class="d-flex justify-content-end gap-2">
+                  <button class="btn btn-success btn-sm rounded-circle shadow-sm text-white hover-scale"
+                          (click)="updateOrderStatus(order.id, 'CONFIRMED')"
+                          title="Confirmer / Valider"
+                          style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button class="btn btn-danger btn-sm rounded-circle shadow-sm text-white hover-scale"
+                          (click)="updateOrderStatus(order.id, 'CANCELLED')"
+                          title="Annuler"
+                          style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="paginatedPendingOrders.length === 0">
+              <td colspan="6" class="text-center py-4 text-muted">Aucune commande en attente pour le moment.</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <app-pagination
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalItems]="totalPendingOrders"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+
+  </div>
+</div>

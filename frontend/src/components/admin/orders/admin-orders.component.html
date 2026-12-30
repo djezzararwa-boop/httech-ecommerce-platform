@@ -1,0 +1,196 @@
+<div class="admin-wrapper bg-light min-vh-100">
+  <div class="container py-5">
+
+    <div *ngIf="showAlert" class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+      <div class="toast show shadow-lg border-0 rounded-4 px-3 py-2 text-white animate-bounce-in"
+           [ngClass]="alertType === 'success' ? 'bg-success' : 'bg-danger'" role="alert">
+        <div class="toast-body d-flex align-items-center gap-3 fw-semibold">
+          <i class="fas fa-2x" [ngClass]="alertIcon"></i>
+          <div>
+            <div class="small text-uppercase fw-bold opacity-75">{{ alertType === 'success' ? 'Succès' : 'Notification' }}</div>
+            <div>{{ alertMessage }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row align-items-center mb-5 pb-3 border-bottom">
+      <div class="col-md-8">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase fs-7">
+          <i class="fas fa-shield-alt me-1"></i> Administration Sécurisée
+        </span>
+        <h1 class="fw-extrabold text-dark display-6 mb-1">Gestion des Commandes</h1>
+        <p class="text-muted mb-0">Suivez, filtrez et gérez en temps réel le flux des ventes et des livraisons (Du plus récent au plus ancien).</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <button class="btn btn-dark rounded-pill px-4 py-2 shadow-sm fw-semibold transition-all hover-scale" (click)="router.navigate(['/home'])">
+          <i class="fas fa-store me-2 text-warning"></i> Retour à la boutique
+        </button>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 p-4 bg-white">
+      <div class="row align-items-center g-3">
+        <div class="col-md-auto">
+          <label class="fw-bold text-secondary text-uppercase fs-7 mb-0"><i class="fas fa-filter me-2 text-warning"></i> Filtrer par statut :</label>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select shadow-none border-light bg-light rounded-pill px-3 py-2 fw-semibold text-dark"
+                  [(ngModel)]="selectedStatusFilter"
+                  (ngModelChange)="filterOrders()">
+            <option value="ALL">✨ Toutes les commandes</option>
+            <option value="PENDING">⏳ En attente</option>
+            <option value="CONFIRMED">✅ Confirmée</option>
+            <option value="SHIPPED">🚚 Expédiée</option>
+            <option value="DELIVERED">📦 Livrée</option>
+            <option value="RETURNED">↩️ Retournée (Remboursement/Stock)</option>
+            <option value="CANCELLED">❌ Annulée</option>
+          </select>
+        </div>
+        <div class="col-md text-md-end text-muted small">
+          Total filtré : <span class="fw-bold text-dark">{{ filteredOrders.length }}</span> commande(s)
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-warning" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+      <p class="text-muted mt-3 fw-semibold">Chargement sécurisé des données...</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" *ngIf="!loading">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 table-hover">
+          <thead class="bg-light text-uppercase fs-7 text-secondary">
+          <tr>
+            <th class="py-3 ps-4" style="width: 60px;">N°</th>
+            <th class="py-3">ID & Date</th>
+            <th class="py-3">Client & Analyse Risque</th>
+            <th class="py-3">Articles</th>
+            <th class="py-3">Total & Remise</th>
+            <th class="py-3">Statut Actuel</th>
+            <th class="py-3 pe-4 text-end">Actions Administratives</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let order of paginatedOrders; let i = index">
+            <td class="ps-4 fw-bold text-muted">
+              {{ (currentPage - 1) * pageSize + i + 1 }}
+            </td>
+            <td>
+              <span class="fw-bold text-dark fs-6">#{{ order.id }}</span>
+              <span class="d-block text-muted small"><i class="far fa-clock me-1"></i>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span class="badge bg-light text-dark border mt-1 rounded-pill px-2" style="font-size: 10px;">{{ order.deliveryMethod }}</span>
+            </td>
+            <td>
+              <span class="fw-bold text-dark d-block">{{ order.firstName }} {{ order.lastName }}</span>
+
+              <span class="d-block text-primary small mb-1">
+                <i class="far fa-envelope me-1"></i>{{ order.email || order.user?.email || 'Email non renseigné' }}
+              </span>
+
+              <span class="d-block text-muted small"><i class="fas fa-phone text-warning me-1"></i>{{ order.phone }}</span>
+              <span class="d-block text-muted small"><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ order.city }}</span>
+
+              <div *ngIf="order.user?.id && clientRisks[order.user.id]" class="mt-2">
+                <span class="badge rounded-pill px-2 py-1 fw-bold"
+                      [ngClass]="clientRisks[order.user.id].isHighRisk ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'"
+                      style="font-size: 10px;"
+                      [title]="clientRisks[order.user.id].predictionMessage">
+                  <i class="fas" [ngClass]="clientRisks[order.user.id].isHighRisk ? 'fa-exclamation-triangle' : 'fa-check-circle'"></i>
+                  {{ clientRisks[order.user.id].isHighRisk ? '⚠️ Risque Élevé (>3 retours/annulations)' : '✨ Client Stable' }}
+                </span>
+              </div>
+            </td>
+            <td>
+              <ul class="list-unstyled mb-0 small text-secondary">
+                <li *ngFor="let item of order.items; let itemIndex = index" class="py-1 border-bottom border-light">
+                  <i class="fas fa-caret-right text-warning me-1"></i> <strong class="text-dark">{{ itemIndex + 1 }}. {{ item.quantity }}x</strong> {{ item.productName }}
+                </li>
+              </ul>
+            </td>
+            <td>
+              <span class="fw-extrabold text-dark fs-6 d-block">{{ order.totalPrice | number:'1.0-0' }} <small class="text-muted">DZ</small></span>
+
+              <div *ngIf="getMemberDiscountBadge(order.orderNotes)" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 mt-1 fw-bold" style="font-size: 11px;">
+                <i class="fas fa-tag me-1"></i> {{ getMemberDiscountBadge(order.orderNotes) }}
+              </div>
+              <div *ngIf="!getMemberDiscountBadge(order.orderNotes)" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-2 py-1 mt-1" style="font-size: 11px;">
+                <i class="fas fa-user me-1"></i> Client Passager
+              </div>
+            </td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2 fw-bold shadow-xs"
+                    [ngClass]="{
+                      'bg-warning-subtle text-warning border border-warning-subtle': order.status === 'PENDING',
+                      'bg-info-subtle text-info border border-info-subtle': order.status === 'CONFIRMED',
+                      'bg-primary-subtle text-primary border border-primary-subtle': order.status === 'SHIPPED',
+                      'bg-success-subtle text-success border border-success-subtle': order.status === 'DELIVERED',
+                      'bg-secondary-subtle text-secondary border border-secondary-subtle': order.status === 'RETURNED',
+                      'bg-danger-subtle text-danger border border-danger-subtle': order.status === 'CANCELLED'
+                    }">
+                {{
+                  order.status === 'PENDING' ? 'En attente' :
+                    (order.status === 'CONFIRMED' ? 'Confirmée' :
+                      (order.status === 'SHIPPED' ? 'Expédiée' :
+                        (order.status === 'DELIVERED' ? 'Livrée' :
+                          (order.status === 'RETURNED' ? 'Retournée' : 'Annulée'))))
+                }}
+              </span>
+            </td>
+            <td class="pe-4 text-end">
+              <div class="d-inline-flex align-items-center gap-2">
+                <select class="form-select form-select-sm shadow-none border rounded-pill px-3 fw-bold text-secondary bg-light"
+                        [ngModel]="order.status"
+                        [disabled]="order.status === 'RETURNED'"
+                        [title]="order.status === 'RETURNED' ? 'Impossible de modifier une commande déjà retournée' : 'Modifier le statut'"
+                        (ngModelChange)="onStatusChange(order, $event)">
+                  <option value="PENDING">En attente</option>
+                  <option value="CONFIRMED">Confirmée</option>
+                  <option value="SHIPPED">Expédiée</option>
+                  <option value="DELIVERED">Livrée</option>
+                  <option value="RETURNED">Retournée</option>
+                  <option value="CANCELLED">Annulée</option>
+                </select>
+
+                <button class="btn btn-outline-dark btn-sm rounded-circle p-2 shadow-xs d-flex align-items-center justify-content-center"
+                        style="width: 34px; height: 34px;"
+                        title="Télécharger le bon de commande"
+                        (click)="downloadOrderInvoice(order)">
+                  <i class="fas fa-file-invoice-dollar text-warning"></i>
+                </button>
+
+                <button class="btn btn-outline-danger btn-sm rounded-circle p-2 shadow-xs d-flex align-items-center justify-content-center"
+                        style="width: 34px; height: 34px;"
+                        [disabled]="order.status === 'CANCELLED' || order.status === 'DELIVERED' || order.status === 'RETURNED'"
+                        [title]="order.status === 'CANCELLED' ? 'Déjà annulée' : (order.status === 'DELIVERED' ? 'Impossible d\'annuler une commande livrée' : 'Annuler la commande (Restaurer les stocks)')"
+                        (click)="cancelOrderByAdmin(order)">
+                  <i class="fas fa-ban"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredOrders.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">
+              <div class="mb-3">
+                <i class="fas fa-box-open fa-3x text-warning opacity-50"></i>
+              </div>
+              <h5 class="fw-bold text-dark">Aucune commande trouvée</h5>
+              <p class="text-muted small mb-0">Essayez de modifier votre filtre de statut pour voir d'autres résultats.</p>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <app-pagination
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalItems]="filteredOrders.length"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+
+  </div>
+</div>
